@@ -1,0 +1,90 @@
+{
+  "chapter": 9,
+  "slug": "9",
+  "status": "published",
+  "coverage": "partial",
+  "testOnly": true,
+  "sourceId": "pauskara-vidya-local-v2",
+  "review": {
+    "state": "approved",
+    "rightsCleared": true,
+    "reviewedBy": "Release Pipeline Reviewer",
+    "reviewedAt": "2026-01-01",
+    "sourceSha256": "0b218bdc1380acd5cee573b868dba417520a1158472a5a147109151fdd7ea6be"
+  },
+  "iastApproval": {
+    "state": "approved",
+    "rightsCleared": true,
+    "method": "manual",
+    "contributor": "Release Pipeline Reviewer",
+    "provenance": "release-pipeline-test",
+    "reviewedBy": "Release Pipeline Reviewer",
+    "reviewedAt": "2026-01-01",
+    "iastSha256": "04872d34b239c29f27d7df34529e35d5ee47e416e26f52869055d29a0394d4f0"
+  },
+  "originalHeading": {
+    "sa": null,
+    "iast": null,
+    "verified": false
+  },
+  "summary": "Isolated disposable release-pipeline test chapter with \"quotes\" & ampersand for verifying canonical output and escaping.",
+  "editorialGaps": [],
+  "verses": [
+    {
+      "id": "9.1",
+      "anchor": "v1",
+      "displayNumber": "9.1",
+      "kind": "verse",
+      "lines": [
+        {
+          "id": "9.1a",
+          "sa": "प्रकाशित परीक्षण पङ्क्तिः ९.१अ · प्रमाण।",
+          "iast": "prakāśita parīkṣaṇa paṅktiḥ 9.1a · pramāṇa.",
+          "pages": [228]
+        }
+      ]
+    }
+  ],
+  "passages": [
+    {
+      "id": "9-release-test-approved",
+      "from": "9.1a",
+      "to": "9.1a",
+      "speaker": "sages",
+      "translations": [
+        {
+          "lang": "en",
+          "label": "English (release test)",
+          "text": "Approved synthetic test translation used solely to verify the release build pipeline in an isolated temporary directory.",
+          "provenance": "release-pipeline-test",
+          "contributor": "automated-test",
+          "reviewState": "approved",
+          "rightsCleared": true,
+          "reviewedBy": "Release Pipeline Reviewer",
+          "reviewedAt": "2026-01-01",
+          "approvalSha256": "0e83d62a7a186d7b485b50071355fbc7345c22c4cbddfa917fb89b919c2bad0f"
+        },
+        {
+          "lang": "hi",
+          "label": "Unapproved draft leak check",
+          "text": "DRAFT_LEAK_SENTINEL_MUST_NOT_APPEAR",
+          "provenance": "release-pipeline-test",
+          "contributor": "automated-test",
+          "reviewState": "draft",
+          "rightsCleared": false
+        }
+      ],
+      "notes": [
+        {
+          "lang": "en",
+          "label": "Reading note",
+          "text": "UNREVIEWED_NOTE_SENTINEL_MUST_NOT_APPEAR",
+          "provenance": "release-pipeline-test",
+          "contributor": "automated-test",
+          "reviewState": "draft",
+          "rightsCleared": false
+        }
+      ]
+    }
+  ]
+}

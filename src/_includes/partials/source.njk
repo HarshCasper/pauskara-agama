@@ -1,0 +1,33 @@
+{% set correctionHref = site.edition.corrections.issueUrlBase | correctionHref({
+  chapter: chapter.number if chapter else '',
+  citation: item.rangeLabel or item.verseId,
+  sourceId: item.sourceId,
+  pagesLabel: item.pageRangeLabel,
+  sanskrit: item.firstSanskritSnippet or '',
+  languages: item.availableLangsLabel or '',
+  revision: site.revision or ''
+}) %}
+<div class="passage-source-row">
+  <span class="source-credit-summary">
+    {{ item.sourceCombinedLabel }}{% if item.editionCredit %} · {{ item.editionCredit }}{% endif %}{% if item.translationCredits and item.translationCredits.length > 0 %} · Layers: {{ item.translationCredits | join(', ') }}{% endif %}
+  </span>
+
+  <a href="/sources/#{{ item.sourceId }}" class="source-detail-link">
+    {{ site.ui.reader.viewSourceDetails }} <span aria-hidden="true">→</span>
+  </a>
+
+  {% if correctionHref %}
+  <a href="{{ correctionHref }}" class="correction-link" rel="noopener noreferrer">
+    {{ site.ui.reader.suggestCorrection }}
+  </a>
+  {% else %}
+  <details class="correction-disclosure">
+    <summary>{{ site.ui.reader.suggestCorrection }}</summary>
+    <p class="correction-guidance">
+      {{ site.edition.corrections.guidance }}
+      Reference: <strong>{{ item.rangeLabel or item.verseId }}</strong>
+      ({{ item.sourceId }}, {{ item.pageRangeLabel }}{% if site.revision %}, rev. {{ site.revision }}{% endif %}).
+    </p>
+  </details>
+  {% endif %}
+</div>

@@ -1,0 +1,153 @@
+{
+  "groups": [
+    {
+      "id": "pauskara",
+      "canonical": "Pauṣkara",
+      "terms": [
+        "Pauṣkara",
+        "Pauskara",
+        "Paushkara",
+        "Poshkara",
+        "Pauṣkarāgama",
+        "Pauṣkara Vidyāpāda",
+        "पौष्कर",
+        "पौष्करागम",
+        "पौष्करागमः",
+        "पौष्कर आगम"
+      ]
+    },
+    {
+      "id": "pramana",
+      "canonical": "Pramāṇa",
+      "terms": [
+        "Pramāṇa",
+        "Pramāṇa Paṭala",
+        "Pramana Patala",
+        "pramana",
+        "pramāṇa",
+        "प्रमाण",
+        "प्रमाण पटल",
+        "means of knowledge"
+      ]
+    },
+    {
+      "id": "maya",
+      "canonical": "Māyā",
+      "terms": [
+        "Māyā",
+        "māyā",
+        "माया"
+      ]
+    },
+    {
+      "id": "vidyapada",
+      "canonical": "Vidyāpāda",
+      "terms": [
+        "Vidyāpāda",
+        "Vidyapada",
+        "vidyāpāda",
+        "विद्यापाद",
+        "विद्यापादः"
+      ]
+    },
+    {
+      "id": "bindu",
+      "canonical": "Bindu",
+      "terms": [
+        "Bindu",
+        "bindu",
+        "बिन्दु",
+        "बिन्दुः"
+      ]
+    },
+    {
+      "id": "agama",
+      "canonical": "Āgama",
+      "terms": [
+        "Āgama",
+        "Agama",
+        "agama",
+        "आगम",
+        "आगमः"
+      ]
+    },
+    {
+      "id": "siva",
+      "canonical": "Śiva",
+      "terms": [
+        "Śiva",
+        "Shiva",
+        "Siva",
+        "शिव",
+        "शिवः"
+      ]
+    },
+    {
+      "id": "pratyaksa",
+      "canonical": "Pratyakṣa",
+      "terms": [
+        "Pratyakṣa",
+        "pratyaksa",
+        "pratyaksha",
+        "प्रत्यक्ष",
+        "प्रत्यक्षं",
+        "perception"
+      ]
+    },
+    {
+      "id": "anumana",
+      "canonical": "Anumāna",
+      "terms": [
+        "Anumāna",
+        "anumana",
+        "अनुमान",
+        "अनुमानं",
+        "inference"
+      ]
+    },
+    {
+      "id": "arthapatti",
+      "canonical": "Arthāpatti",
+      "terms": [
+        "Arthāpatti",
+        "arthapatti",
+        "अर्थापत्ति",
+        "presumption"
+      ]
+    },
+    {
+      "id": "cicchakti",
+      "canonical": "Citśakti",
+      "terms": [
+        "Citśakti",
+        "citshakti",
+        "cicchakti",
+        "चिच्छक्ति",
+        "consciousness"
+      ]
+    },
+    {
+      "id": "nada",
+      "canonical": "Nāda",
+      "terms": [
+        "Nāda",
+        "nada",
+        "नाद",
+        "निष्कलान्नद"
+      ]
+    },
+    {
+      "id": "saiva-siddhanta",
+      "canonical": "Śaiva Siddhānta",
+      "terms": [
+        "Śaiva Siddhānta",
+        "Saiva Siddhanta",
+        "Shaiva Siddhanta",
+        "Śaiva Āgama",
+        "Shaiva Agama",
+        "शैव आगम",
+        "शैव सिद्धान्त"
+      ]
+    }
+  ]
+}

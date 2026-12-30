@@ -1,0 +1,34 @@
+{
+  "name": "pauskara-agama",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Lightweight, searchable static digital reader for the Pauṣkara Āgama Vidyāpāda.",
+  "engines": {
+    "node": ">=22.0.0 <25.0.0"
+  },
+  "scripts": {
+    "dev": "BUILD_MODE=preview npx eleventy --serve --output=_site-preview --port=8080",
+    "dev:editorial": "node scripts/editorial-server.mjs",
+    "build": "node scripts/build-release.mjs",
+    "build:preview": "BUILD_MODE=preview npx eleventy --output=_site-preview",
+    "build:editorial": "node scripts/build-editorial.mjs",
+    "build:stress": "BUILD_MODE=stress npx eleventy --output=_site-stress",
+    "seal": "node scripts/seal-chapter.mjs",
+    "check:ai-candidate": "node scripts/check-ai-candidate.mjs",
+    "check:pre-push": "node scripts/check-public-repo.mjs",
+    "dry-run:release": "node scripts/dry-run-release.mjs",
+    "validate": "node scripts/validate.mjs",
+    "verify": "node scripts/verify-output.mjs",
+    "test:unit": "node --test tests/unit/*.test.mjs",
+    "test:browser": "npx playwright test",
+    "test": "npm run validate && npm run test:unit && npm run verify && npm run test:browser",
+    "perf": "node scripts/measure-perf.mjs"
+  },
+  "devDependencies": {
+    "@11ty/eleventy": "^3.2.0",
+    "@axe-core/playwright": "^4.14.1",
+    "@fontsource/noto-serif-devanagari": "^6.0.0",
+    "@playwright/test": "^1.66.1"
+  }
+}

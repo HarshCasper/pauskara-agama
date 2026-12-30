@@ -1,0 +1,92 @@
+<!doctype html>
+<html
+  lang="en"
+  class="no-js"
+  data-theme="system"
+  data-iast="off"
+  data-translation="{{ chapter.capabilities.defaultTranslation if chapter else 'en' }}"
+  data-text-size="medium"
+  data-base-path="{{ site.pathPrefix }}"
+  {% if chapter %}data-chapter="{{ chapter.number }}" data-available-langs="{{ chapter.capabilities.availableTranslations | join(',') }}" data-has-iast="{{ 'true' if chapter.capabilities.hasIast else 'false' }}"{% endif %}
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ pageTitle or (site.edition.work + " · " + site.edition.section) }}</title>
+    <meta name="description" content="{{ pageDescription or site.adaptiveSiteDescription }}" />
+    {% if site.noindexSite or pageNoindex %}
+    <meta name="robots" content="noindex, nofollow" />
+    {% endif %}
+    {% if not pageNoCanonical %}
+    <link rel="canonical" href="{{ canonicalUrl or site.canonicalUrlFor(page.url) }}" />
+    <meta property="og:url" content="{{ canonicalUrl or site.canonicalUrlFor(page.url) }}" />
+    {% endif %}
+    <meta property="og:type" content="{{ ogType or 'website' }}" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:site_name" content="{{ site.edition.work }} · {{ site.edition.section }}" />
+    <meta property="og:title" content="{{ pageTitle or (site.edition.work + ' · ' + site.edition.section) }}" />
+    <meta property="og:description" content="{{ pageDescription or site.adaptiveSiteDescription }}" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="{{ pageTitle or (site.edition.work + ' · ' + site.edition.section) }}" />
+    <meta name="twitter:description" content="{{ pageDescription or site.adaptiveSiteDescription }}" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23235B72'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='18' fill='%23FDFCFA'%3E%E0%A5%90%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function () {
+        var r = document.documentElement;
+        r.classList.replace("no-js", "js");
+        try {
+          var t = localStorage.getItem("pa:theme");
+          if (t === "light" || t === "dark" || t === "system") r.dataset.theme = t;
+          var s = localStorage.getItem("pa:size");
+          if (s === "small" || s === "medium" || s === "large") r.dataset.textSize = s;
+          var i = localStorage.getItem("pa:iast");
+          if (i === "on" || i === "off") r.dataset.iast = i;
+          var l = localStorage.getItem("pa:lang");
+          if (l === "en" || l === "hi" || l === "both" || l === "none") {
+            var avail = (r.dataset.availableLangs || "").split(",").filter(Boolean);
+            if (!avail.length || l === "none" || (l === "both" && avail.length > 1) || avail.includes(l)) {
+              r.dataset.translation = l;
+            }
+          }
+        } catch (_) {}
+      })();
+    </script>
+    <link rel="stylesheet" href="/assets/css/main.css" />
+    {% if structuredData %}
+    <script type="application/ld+json">{{ structuredData | safeJson | safe }}</script>
+    {% endif %}
+  </head>
+  <body id="top">
+    <a class="skip-link" href="#main-content">{{ site.ui.site.skipToContent }}</a>
+
+    {% if site.isEditorial %}
+    <div class="preview-banner editorial-banner" role="region" aria-label="Editorial draft notice">
+      <p>{{ site.ui.site.editorialBanner }}</p>
+    </div>
+    {% elif site.isPreview %}
+    <div class="preview-banner" role="region" aria-label="Preview notice">
+      <p>
+        {% if site.isStress %}
+          {{ site.ui.site.stressBanner }}
+        {% else %}
+          {{ site.ui.site.previewBanner }}
+        {% endif %}
+      </p>
+    </div>
+    {% endif %}
+
+    {% include "partials/header.njk" %}
+
+    <main id="main-content" class="page-main{% if mainClass %} {{ mainClass }}{% endif %}" tabindex="-1">
+      {{ content | safe }}
+    </main>
+
+    <div id="live-status" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <script id="site-jump-data" type="application/json">{{ site.chapterJumpIndex | safeJson | safe }}</script>
+    <script type="module" src="/assets/js/reader.js"></script>
+    {% if loadSearchScript %}
+    <script type="module" src="/assets/js/search.js"></script>
+    {% endif %}
+  </body>
+</html>

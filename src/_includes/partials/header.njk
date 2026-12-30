@@ -1,0 +1,63 @@
+<header class="site-header">
+  <div class="site-header-inner">
+    <div class="header-left">
+      {% if headerMode == "reader" %}
+      <a href="/" class="nav-link nav-back">
+        <span aria-hidden="true">←</span>
+        <span>{{ site.ui.nav.chapters }}</span>
+      </a>
+      {% else %}
+      <a href="/" class="site-brand">{{ site.edition.work }}</a>
+      {% endif %}
+    </div>
+
+    <nav class="header-actions" aria-label="Site controls">
+      <a
+        href="/search/"
+        class="nav-link{% if activePage == 'search' %} is-current{% endif %}"
+        {% if activePage == 'search' %}aria-current="page"{% endif %}
+      >
+        {{ site.ui.nav.search }}
+      </a>
+
+      {% if headerMode == "reader" and showDisplayControl %}
+      <button
+        type="button"
+        id="display-toggle"
+        class="nav-button js-only"
+        aria-expanded="false"
+        aria-controls="display-panel"
+      >
+        {{ site.ui.nav.display }}
+      </button>
+      {% endif %}
+
+      <button
+        type="button"
+        id="theme-toggle"
+        class="nav-icon-button js-only{% if headerMode == 'reader' and showDisplayControl %} hide-on-xs{% endif %}"
+        aria-label="{{ site.ui.nav.themeToggle }}"
+        title="{{ site.ui.nav.themeToggle }}"
+      >
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
+          <circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6" />
+          <path d="M10 2.5a7.5 7.5 0 0 1 0 15z" fill="currentColor" />
+        </svg>
+      </button>
+    </nav>
+  </div>
+
+  {% set showAiStickyBar = (chapter and chapter.isAiWorking) or (not chapter and site.hasAiWorkingChapters) %}
+  {% if showAiStickyBar %}
+  <div class="ai-working-sticky-bar" role="note" aria-label="AI-assisted working edition notice">
+    <p class="ai-working-sticky-text">
+      <span class="ai-working-en">AI-assisted working edition · Sanskrit and translations have not completed human scholarly review; readings may change.</span>
+      <span class="ai-working-hi" lang="hi">एआई-सहायता प्राप्त कार्यशील संस्करण · मानव विद्वानों द्वारा समीक्षा अभी शेष है; पाठ में परिवर्तन संभव है।</span>
+    </p>
+  </div>
+  {% endif %}
+
+  {% if headerMode == "reader" and showDisplayControl %}
+    {% include "partials/controls.njk" %}
+  {% endif %}
+</header>

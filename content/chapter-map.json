@@ -1,0 +1,122 @@
+{
+  "work": "Pauṣkara Āgama",
+  "section": "Vidyāpāda",
+  "titleAliases": [
+    "Pauskara Agama",
+    "Paushkara Agama",
+    "Poshkara Agama",
+    "Pauṣkarāgama",
+    "Pauṣkara Vidyāpāda",
+    "पौष्करागमः",
+    "पौष्करागम",
+    "पौष्कर आगम",
+    "Shaiva Agama",
+    "Saiva Siddhanta"
+  ],
+  "sourceKey": "pauskara-vidya-local-v2",
+  "sourceFile": "pauskara-agama-vidya-pada_v2.pdf",
+  "sourcePageCount": 254,
+  "sourceRecord": "https://www.himalayanacademy.com/books/pauskara-agama-vidya-pada/",
+  "notes": "PDF viewer pages are one-based in the local v2 copy. Chapter labels are provisional editorial descriptions. The last printed verse number is a check, not an assertion of completeness. Verify the publisher's download separately. Do not infer passage boundaries or permissions.",
+  "chapters": [
+    {
+      "number": 1,
+      "slug": "1",
+      "workingTitle": "The supreme Lord",
+      "pdfStart": 1,
+      "pdfEnd": 27,
+      "lastPrintedVerse": 96,
+      "status": "planned"
+    },
+    {
+      "number": 2,
+      "slug": "2",
+      "workingTitle": "Bindu",
+      "pdfStart": 28,
+      "pdfEnd": 45,
+      "lastPrintedVerse": 61,
+      "status": "planned"
+    },
+    {
+      "number": 3,
+      "slug": "3",
+      "workingTitle": "Māyā",
+      "pdfStart": 46,
+      "pdfEnd": 62,
+      "lastPrintedVerse": 65,
+      "status": "planned"
+    },
+    {
+      "number": 4,
+      "slug": "4",
+      "workingTitle": "The bound soul",
+      "pdfStart": 63,
+      "pdfEnd": 104,
+      "lastPrintedVerse": 170,
+      "status": "planned"
+    },
+    {
+      "number": 5,
+      "slug": "5",
+      "workingTitle": "Time and the binding categories",
+      "pdfStart": 105,
+      "pdfEnd": 132,
+      "lastPrintedVerse": 93,
+      "status": "planned"
+    },
+    {
+      "number": 6,
+      "slug": "6",
+      "workingTitle": "The experiencing self",
+      "pdfStart": 133,
+      "pdfEnd": 167,
+      "lastPrintedVerse": 128,
+      "status": "planned"
+    },
+    {
+      "number": 7,
+      "slug": "7",
+      "workingTitle": "The sense of “I”",
+      "pdfStart": 168,
+      "pdfEnd": 196,
+      "lastPrintedVerse": 112,
+      "status": "planned"
+    },
+    {
+      "number": 8,
+      "slug": "8",
+      "workingTitle": "Subtle and gross elements",
+      "pdfStart": 197,
+      "pdfEnd": 227,
+      "lastPrintedVerse": 116,
+      "status": "planned"
+    },
+    {
+      "number": 9,
+      "slug": "9",
+      "workingTitle": "How do we know what is true?",
+      "pdfStart": 228,
+      "pdfEnd": 244,
+      "lastPrintedVerse": 89,
+      "status": "planned",
+      "aliases": [
+        "Pramāṇa Paṭala",
+        "Pramana Patala",
+        "प्रमाण पटल",
+        "Pramāṇa",
+        "pramana",
+        "प्रमाण",
+        "means of knowledge"
+      ]
+    },
+    {
+      "number": 10,
+      "slug": "10",
+      "workingTitle": "Revelation of the Āgamas",
+      "pdfStart": 245,
+      "pdfEnd": 254,
+      "lastPrintedVerse": 46,
+      "status": "planned"
+    }
+  ]
+}

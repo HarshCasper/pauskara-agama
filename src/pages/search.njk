@@ -1,0 +1,105 @@
+---
+layout: layouts/base.njk
+permalink: /search/index.html
+headerMode: reader
+activePage: search
+pageNoindex: true
+loadSearchScript: true
+---
+<section class="search-page">
+  <h1 class="page-heading">{{ site.ui.search.title }}</h1>
+
+  {% if site.hasAiWorkingChapters %}
+  <aside class="ai-working-notice" aria-label="AI-assisted working edition notice">
+    <p class="ai-working-notice-en">{{ site.aiDisclosureGlobalEn }}</p>
+    <p class="ai-working-notice-hi" lang="hi">{{ site.aiDisclosureGlobalHi }}</p>
+  </aside>
+  {% endif %}
+
+  <form id="search-form" class="search-form" action="/search/" method="get" role="search">
+    <label for="search-input" class="visually-hidden">{{ site.ui.search.inputLabel }}</label>
+    <div class="search-field-row">
+      <div class="search-input-wrap">
+        <input
+          id="search-input"
+          name="q"
+          type="search"
+          class="search-input"
+          autocomplete="off"
+          placeholder="{{ site.ui.search.placeholder }}"
+        />
+        <button
+          type="button"
+          id="search-clear"
+          class="search-clear-btn js-only"
+          aria-label="{{ site.ui.search.clear }}"
+          hidden
+        >
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+      <button type="submit" class="primary-button">{{ site.ui.search.submit }}</button>
+    </div>
+    <p class="search-hint">{{ site.ui.search.hint }}</p>
+  </form>
+
+  <div class="search-examples">
+    <span class="search-examples-label">{{ site.ui.search.examplesHeading }}:</span>
+    {% for example in site.ui.search.examples %}
+    <a
+      href="/search/?q={{ example | urlencode }}"
+      class="search-example-link"
+      data-query="{{ example }}"
+    >{{ example }}</a>
+    {% endfor %}
+  </div>
+
+  <noscript>
+    <div class="search-error-box">
+      <p>{{ site.ui.search.noJsNotice }}</p>
+    </div>
+  </noscript>
+
+  <p id="search-status" class="search-status" role="status" aria-live="polite" aria-atomic="true">
+    {{ site.ui.search.emptyPrompt }}
+  </p>
+
+  <div id="search-error" class="search-error-box" hidden>
+    <p id="search-error-message">{{ site.ui.search.loadError }}</p>
+    <div class="search-error-actions">
+      <button type="button" id="search-retry" class="secondary-button">{{ site.ui.search.retry }}</button>
+      <a href="/">{{ site.ui.nav.browseAllChapters }}</a>
+    </div>
+  </div>
+
+  <ol id="search-results" class="search-results"></ol>
+
+  <div id="search-more-row" class="search-more-row" hidden>
+    <button type="button" id="search-more-btn" class="secondary-button">
+      {{ site.ui.search.showMore }}
+    </button>
+  </div>
+
+  <section class="search-fallback-chapters" aria-labelledby="search-chapters-heading">
+    <h2 id="search-chapters-heading" class="display-panel-title">{{ site.ui.nav.browseAllChapters }}</h2>
+    <ol class="chapter-list">
+      {% for ch in site.allChapters %}
+      <li class="chapter-item{% if ch.available %} is-available{% else %} is-planned{% endif %}">
+        {% if ch.available %}
+        <a href="{{ ch.urlPath }}" class="chapter-row">
+          <span class="chapter-num" aria-hidden="true">{{ ch.paddedNumber }}</span>
+          <span class="chapter-title">{{ ch.workingTitle }}</span>
+          <span class="chapter-status chapter-action">{{ site.ui.home.readAction }} →</span>
+        </a>
+        {% else %}
+        <div class="chapter-row">
+          <span class="chapter-num" aria-hidden="true">{{ ch.paddedNumber }}</span>
+          <span class="chapter-title">{{ ch.workingTitle }}</span>
+          <span class="chapter-status">{{ ch.statusLabel }}</span>
+        </div>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+</section>

@@ -1,0 +1,159 @@
+<article class="reader-article">
+  <header class="chapter-header">
+    <p class="chapter-eyebrow">
+      {{ site.ui.reader.chapterCounter | fmt({ current: chapter.number, total: site.allChapters.length }) }}
+    </p>
+    <h1 class="chapter-heading">{{ chapter.workingTitle }}</h1>
+    {% if chapter.originalHeading %}
+    <p class="chapter-original-heading" lang="sa-Deva">
+      {{ chapter.originalHeading.sa }}{% if chapter.originalHeading.sourceCitation %} <span class="chapter-heading-source" lang="en">{{ chapter.originalHeading.sourceCitation }}</span>{% endif %}{% if site.isEditorial and chapter.originalHeading.isDraft %} <span class="editorial-badge" lang="en">Draft heading</span>{% endif %}
+    </p>
+    {% endif %}
+    {% if chapter.coverageLabel %}
+    <p class="chapter-coverage">{{ chapter.coverageLabel }}</p>
+    {% endif %}
+    {% if chapter.isAiWorking and chapter.aiDisclosure %}
+    <aside class="ai-working-notice" aria-label="AI-assisted working edition disclosure">
+      <p class="ai-working-notice-en">{{ chapter.aiDisclosure.summaryEn }}</p>
+      <p class="ai-working-notice-hi ai-working-hi" lang="hi">{{ chapter.aiDisclosure.summaryHi }}</p>
+    </aside>
+    {% endif %}
+
+    <details class="jump-disclosure" id="jump-disclosure">
+      <summary class="jump-summary">
+        <span>{{ site.ui.reader.jumpToVerse }}</span>
+        <svg class="jump-chevron" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+          <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </summary>
+
+      <div class="jump-panel">
+        <form id="jump-form" class="jump-form js-only" novalidate>
+          <div class="jump-row">
+            <label for="jump-ref-input" class="jump-label">{{ site.ui.reader.jumpInputLabel }}</label>
+            <div class="jump-input-group">
+              <input
+                id="jump-ref-input"
+                name="ref"
+                type="text"
+                inputmode="text"
+                autocomplete="off"
+                placeholder="{{ site.ui.reader.jumpPlaceholder }}"
+              />
+              <button type="submit" class="primary-button">{{ site.ui.reader.jumpSubmit }}</button>
+            </div>
+          </div>
+
+          <div class="jump-selects">
+            <div class="jump-select-field">
+              <label for="jump-chapter-select" class="jump-label">{{ site.ui.reader.jumpChapterLabel }}</label>
+              <select id="jump-chapter-select" name="chapter">
+                {% for ch in site.readableChapters %}
+                <option value="{{ ch.number }}"{% if ch.number == chapter.number %} selected{% endif %}>
+                  {{ ch.number }}. {{ ch.workingTitle }}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="jump-select-field">
+              <label for="jump-verse-select" class="jump-label">{{ site.ui.reader.jumpVerseLabel }}</label>
+              <select id="jump-verse-select" name="verse">
+                {% for v in chapter.verseJumpItems %}
+                <option value="{{ v.anchor }}">{{ v.label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div class="jump-select-actions">
+            <button type="button" id="jump-select-btn" class="secondary-button">
+              {{ site.ui.reader.jumpSelectSubmit }}
+            </button>
+          </div>
+
+          <p id="jump-feedback" class="jump-feedback" role="status" aria-live="polite"></p>
+        </form>
+
+        <nav class="jump-quick-links" aria-label="{{ site.ui.reader.jumpQuickLinks }}">
+          <p class="jump-quick-heading">{{ site.ui.reader.jumpQuickLinks }}</p>
+          <ul class="jump-anchor-list">
+            {% for v in chapter.verseJumpItems %}
+            {% if loop.index0 < 40 %}
+            <li><a href="#{{ v.anchor }}">{{ v.label }}</a></li>
+            {% endif %}
+            {% endfor %}
+          </ul>
+          {% if chapter.verseJumpItems.length > 40 %}
+          <p class="control-help">
+            Showing first 40 quick links ({{ chapter.verseRange }}). Enter any verse number above or use browser Find.
+          </p>
+          {% endif %}
+        </nav>
+      </div>
+    </details>
+  </header>
+
+  <div id="reveal-layer-banner" class="reveal-layer-banner" role="region" aria-label="Temporary display notice" hidden>
+    <p id="reveal-layer-text" class="reveal-layer-text"></p>
+    <div class="reveal-layer-actions">
+      <button type="button" id="reveal-layer-keep" class="secondary-button">Keep as preference</button>
+      <button type="button" id="reveal-layer-hide" class="quiet-button">Hide again</button>
+    </div>
+  </div>
+
+  <div class="chapter-stream">
+    {% for item in chapter.stream %}
+      {% include "partials/passage.njk" %}
+    {% endfor %}
+  </div>
+
+  {% if chapter.colophon and chapter.colophon.sa %}
+  <aside class="chapter-colophon" aria-label="Chapter closing colophon">
+    <p class="chapter-colophon-label">
+      Closing colophon{% if chapter.colophon.sourceCitation %} · {{ chapter.colophon.sourceCitation }}{% endif %}{% if site.isEditorial and chapter.colophon.isDraft %} <span class="editorial-badge" lang="en">Draft colophon</span>{% endif %}
+    </p>
+    <p class="chapter-colophon-text" lang="sa-Deva">{{ chapter.colophon.sa }}</p>
+  </aside>
+  {% endif %}
+
+  <footer class="chapter-footer">
+    <div class="chapter-utility-row">
+      <a href="#top" class="utility-link">
+        <span aria-hidden="true">↑</span> {{ site.ui.reader.backToTop }}
+      </a>
+      <div class="chapter-save-group js-only">
+        <span id="footer-save-status" class="control-help"></span>
+        <button type="button" class="quiet-button" data-save-place-trigger>
+          {{ site.ui.reader.savePlace }}
+        </button>
+      </div>
+    </div>
+
+    <nav class="chapter-pagination" aria-label="Chapter navigation">
+      <div class="pagination-slot pagination-prev">
+        {% if chapter.prevChapter %}
+        <a href="{{ chapter.prevChapter.urlPath }}" class="pagination-link">
+          <span class="pagination-dir">← {{ site.ui.reader.previousChapter }}</span>
+          <span class="pagination-title">{{ chapter.prevChapter.number }}. {{ chapter.prevChapter.workingTitle }}</span>
+        </a>
+        {% else %}
+        <span class="pagination-muted">{{ site.ui.nav.chapters }}</span>
+        <a href="/" class="pagination-home-link">{{ site.ui.nav.browseAllChapters }}</a>
+        {% endif %}
+      </div>
+
+      <div class="pagination-slot pagination-next">
+        {% if chapter.nextChapter %}
+        <a href="{{ chapter.nextChapter.urlPath }}" class="pagination-link">
+          <span class="pagination-dir">{{ site.ui.reader.nextChapter }} →</span>
+          <span class="pagination-title">{{ chapter.nextChapter.number }}. {{ chapter.nextChapter.workingTitle }}</span>
+        </a>
+        {% else %}
+        <span class="pagination-muted">{{ site.ui.reader.endOfAvailable }}</span>
+        <a href="/" class="pagination-home-link">{{ site.ui.nav.browseAllChapters }}</a>
+        {% endif %}
+      </div>
+    </nav>
+  </footer>
+</article>

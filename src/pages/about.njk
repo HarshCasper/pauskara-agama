@@ -1,0 +1,102 @@
+---
+layout: layouts/base.njk
+permalink: /about/index.html
+headerMode: home
+activePage: about
+mainClass: prose-page
+---
+<article>
+  <h1 class="page-heading">{{ site.ui.pages.aboutTitle }}</h1>
+
+  {% if site.hasAiWorkingChapters %}
+  <aside class="ai-working-notice" aria-label="AI-assisted working edition notice">
+    <p class="ai-working-notice-en">{{ site.aiDisclosureGlobalEn }}</p>
+    <p class="ai-working-notice-hi" lang="hi">{{ site.aiDisclosureGlobalHi }}</p>
+  </aside>
+  {% endif %}
+
+  <p>
+    This digital reader presents the <strong>Vidyāpāda</strong> (knowledge section) of the
+    <strong>Pauṣkara Āgama</strong> (<span lang="sa-Deva">पौष्करागमः · विद्यापादः</span>, also
+    referenced as Pauṣkara Vidyāpāda, Pauskara Agama, Paushkara Agama, Poshkara Agama, or
+    <span lang="sa-Deva">पौष्कर आगम</span>), a foundational Śaiva Siddhānta treatise within the
+    Śaiva Āgama tradition.
+  </p>
+
+  <h2>Scope of this edition</h2>
+  <p>
+    The project covers the ten chapters of the Vidyāpāda chapter by chapter. Only chapters that
+    have completed their required review and rights clearance enter public releases. Chapters that
+    are not yet ready stay listed quietly as "In preparation" rather than appearing as placeholder
+    pages. Future sections of the Āgama can be added at sibling paths without changing existing
+    chapter addresses or verse anchors.
+  </p>
+
+  <h2>Editorial method, AI assistance, and review status</h2>
+  <p>
+    Each chapter, Sanskrit source text, IAST transliteration, translation, and reading note is
+    tracked separately with its own provenance, contributor, review state, and rights clearance.
+    Two distinct publication tiers exist: human-reviewed chapters and explicitly labelled
+    AI-assisted working edition chapters (which have not completed human scholarly review and
+    whose readings may change). AI assistance is always disclosed in both English and Hindi where
+    Hindi is shown, and is never represented as human scholarly verification. Private editorial
+    drafts remain strictly separated from public release builds.
+  </p>
+
+  <h2>Sanskrit text, IAST, translations, and reading notes</h2>
+  <ul>
+    <li>
+      <strong>Sanskrit (<span lang="sa-Deva">देवनागरी</span>):</strong> Preserved diplomatically
+      line by line from the cited reference witness so multi-verse dialogue ranges, mid-verse
+      speaker changes, and printed orthography remain transparent and verifiable.
+    </li>
+    <li>
+      <strong>IAST transliteration:</strong> International Alphabet of Sanskrit Transliteration
+      represents Sanskrit sounds in Latin script with diacritics (such as <em>Pauṣkara</em>,
+      <em>Vidyāpāda</em>, and <em>Pramāṇa Paṭala</em>). It appears in Display settings only when
+      an approved IAST layer is present.
+    </li>
+    <li>
+      <strong>Translations (English and Hindi):</strong> Drafted directly from the Sanskrit and
+      attached once after the exact span of Sanskrit lines they cover. Long passages include
+      subsection navigation linking each translated paragraph back to its exact Sanskrit lines.
+      A missing translation on any passage is stated explicitly instead of substituting another
+      language.
+    </li>
+    <li>
+      <strong>Reading notes and textual uncertainties:</strong> Editorial notes document printed
+      typographical slips, provisional word divisions, speaker transitions, and open interpretive
+      questions directly against the Sanskrit. Reading notes are always labelled and separated
+      visually from translations.
+    </li>
+  </ul>
+
+  <h2>Limitations, licensing scope, and independence</h2>
+  <p>
+    This reader is an independent educational study edition prepared from a single modern printed
+    reference edition, not a multi-manuscript critical edition. It does not reproduce the
+    publisher's PDF, page images, printed Roman transliteration, or published English translation.
+    Reference to the Himalayan Academy edition as a source witness does not imply endorsement,
+    affiliation, or sponsorship by Himalayan Academy or Kauai's Hindu Monastery. The MIT software
+    licence covers website code only and does not licence or assert blanket public-domain status
+    over the Sanskrit transcription, translations, or reading notes.
+  </p>
+
+  <h2>Credits and references</h2>
+  <ul>
+    {% for credit in site.edition.credits.designInspiration %}
+    <li>
+      <a href="{{ credit.url }}" rel="noopener noreferrer">{{ credit.name }}</a>: {{ credit.note }}
+    </li>
+    {% endfor %}
+    <li>
+      <strong>Devanagari typography:</strong> Self-hosted {{ site.edition.credits.font.name }}
+      licensed under the {{ site.edition.credits.font.license }}.
+    </li>
+  </ul>
+
+  <p>
+    <a href="/">← {{ site.ui.nav.browseAllChapters }}</a> ·
+    <a href="/sources/">{{ site.ui.nav.sources }}</a>
+  </p>
+</article>

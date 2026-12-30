@@ -1,0 +1,78 @@
+<section class="home-hero">
+  <h1 class="home-title">{{ site.edition.work }}</h1>
+  <p class="home-subtitle" lang="sa-Deva">{{ site.edition.subtitleDevanagari }}</p>
+  <p class="home-section-roman">{{ site.edition.sectionSubtitleRoman }}</p>
+  <p class="home-intro">{{ site.edition.intro }}</p>
+
+  {% if site.isEditorial and site.readableChapters.length > 0 %}
+  {% set lead = site.readableChapters[0] %}
+  <div class="editorial-spotlight" role="region" aria-label="Available chapter draft">
+    <p class="editorial-spotlight-meta">
+      AI-assisted editorial draft · Chapter {{ lead.number }} ({% if lead.aliases and lead.aliases[0] %}{{ lead.aliases[0] }}: {% endif %}{{ lead.workingTitle }}{% if lead.originalHeading %} · <span lang="sa-Deva">{{ lead.originalHeading.sa }}</span>{% endif %}) · {{ lead.languageSummary }} · {{ lead.verseCount }} {% if lead.verseCount == 1 %}verse{% else %}verses{% endif %}
+    </p>
+    <p class="editorial-spotlight-summary">{{ lead.summary or lead.metaDescription }}</p>
+    <a href="{{ lead.urlPath }}" class="primary-button spotlight-cta">
+      Start reading Chapter {{ lead.number }} <span aria-hidden="true">→</span>
+    </a>
+  </div>
+  {% endif %}
+
+  {% if site.hasAiWorkingChapters %}
+  <aside class="ai-working-notice" aria-label="AI-assisted working edition notice">
+    <p class="ai-working-notice-en">{{ site.aiDisclosureGlobalEn }}</p>
+    <p class="ai-working-notice-hi" lang="hi">{{ site.aiDisclosureGlobalHi }}</p>
+  </aside>
+  {% endif %}
+
+  <div id="saved-place-banner" class="saved-place-banner" hidden>
+    <a id="saved-place-link" class="saved-place-link" href="/">{{ site.ui.home.continueReading }}</a>
+    <button type="button" id="saved-place-clear" class="quiet-button">
+      {{ site.ui.home.clearSavedPlace }}
+    </button>
+  </div>
+</section>
+
+<section class="contents-section" aria-labelledby="contents-heading">
+  <h2 id="contents-heading" class="visually-hidden">{{ site.ui.home.chapterListLabel }}</h2>
+  <p class="contents-note">{{ site.ui.home.sectionLabel }}</p>
+
+  <ol class="chapter-list">
+    {% for ch in site.allChapters %}
+    <li class="chapter-item{% if ch.available %} is-available{% else %} is-planned{% endif %}">
+      {% if ch.available %}
+      <a href="{{ ch.urlPath }}" class="chapter-row">
+        <span class="chapter-num" aria-hidden="true">{{ ch.paddedNumber }}</span>
+        <span class="chapter-title-wrap">
+          <span class="chapter-title">{{ ch.workingTitle }}</span>
+          {% if ch.originalHeading %}
+          <span class="chapter-verified-heading" lang="sa-Deva">{{ ch.originalHeading.sa }}</span>
+          {% endif %}
+        </span>
+        <span class="chapter-status-group">
+          <span class="chapter-meta-badge">{{ ch.homeMetaLabel }}</span>
+          <span class="chapter-status chapter-action">
+            {{ site.ui.home.readAction }} <span aria-hidden="true">→</span>
+          </span>
+        </span>
+      </a>
+      {% else %}
+      <div class="chapter-row">
+        <span class="chapter-num" aria-hidden="true">{{ ch.paddedNumber }}</span>
+        <span class="chapter-title">{{ ch.workingTitle }}</span>
+        <span class="chapter-status">{{ ch.statusLabel }}</span>
+      </div>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+
+<footer class="home-footer">
+  <nav class="footer-links" aria-label="Edition information">
+    <a href="/about/">{{ site.ui.nav.about }}</a>
+    <span class="footer-sep" aria-hidden="true">·</span>
+    <a href="/sources/">{{ site.ui.nav.sources }}</a>
+    <span class="footer-sep" aria-hidden="true">·</span>
+    <a href="/sources/#corrections">{{ site.ui.nav.corrections }}</a>
+  </nav>
+</footer>

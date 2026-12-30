@@ -1,0 +1,12 @@
+node_modules/
+_site/
+_site-preview/
+_site-stress/
+_site-editorial/
+_site-verify/
+.release-stage-*
+drafts/
+test-results/
+playwright-report/
+.DS_Store
+*.log

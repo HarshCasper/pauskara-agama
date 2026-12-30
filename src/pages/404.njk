@@ -1,0 +1,38 @@
+---
+layout: layouts/base.njk
+permalink: /404.html
+headerMode: home
+pageNoindex: true
+pageNoCanonical: true
+mainClass: prose-page
+---
+<section>
+  <h1 class="page-heading">{{ site.ui.pages.notFoundTitle }}</h1>
+  <p>{{ site.ui.pages.notFoundMessage }}</p>
+
+  <div class="not-found-actions">
+    <a href="/">← {{ site.ui.nav.browseAllChapters }}</a>
+    <a href="/search/">{{ site.ui.nav.search }} the edition</a>
+  </div>
+
+  <h2>{{ site.ui.home.chapterListLabel }}</h2>
+  <ol class="chapter-list">
+    {% for ch in site.allChapters %}
+    <li class="chapter-item{% if ch.available %} is-available{% else %} is-planned{% endif %}">
+      {% if ch.available %}
+      <a href="{{ ch.urlPath }}" class="chapter-row">
+        <span class="chapter-num" aria-hidden="true">{{ ch.paddedNumber }}</span>
+        <span class="chapter-title">{{ ch.workingTitle }}</span>
+        <span class="chapter-status chapter-action">{{ site.ui.home.readAction }} →</span>
+      </a>
+      {% else %}
+      <div class="chapter-row">
+        <span class="chapter-num" aria-hidden="true">{{ ch.paddedNumber }}</span>
+        <span class="chapter-title">{{ ch.workingTitle }}</span>
+        <span class="chapter-status">{{ ch.statusLabel }}</span>
+      </div>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+</section>

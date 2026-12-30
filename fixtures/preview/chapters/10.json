@@ -1,0 +1,102 @@
+{
+  "chapter": 10,
+  "slug": "10",
+  "status": "preview",
+  "coverage": "preview",
+  "testOnly": true,
+  "sourceId": "pauskara-vidya-local-v2",
+  "review": {
+    "state": "unreviewed",
+    "rightsCleared": false,
+    "reviewedBy": null,
+    "reviewedAt": null
+  },
+  "originalHeading": {
+    "sa": null,
+    "iast": null,
+    "verified": false
+  },
+  "summary": "Adjacent demonstration preview fixture for Chapter 10 (Revelation of the Āgamas) used to verify previous/next chapter navigation and last-chapter boundary state.",
+  "editorialGaps": [],
+  "verses": [
+    {
+      "id": "10.1",
+      "anchor": "v1",
+      "displayNumber": "10.1",
+      "kind": "verse",
+      "lines": [
+        {
+          "id": "10.1a",
+          "sa": "प्रदर्शन नमूना १०.१अ · आगम विवरण परीक्षण पङ्क्तिः।",
+          "iast": "pradarśana namūnā 10.1a · āgama vivaraṇa parīkṣaṇa paṅktiḥ.",
+          "pages": [245]
+        },
+        {
+          "id": "10.1b",
+          "sa": "संस्कृत लेआउट नमूना १०.१ब · दशम अध्याय आरम्भः॥",
+          "iast": "saṃskṛta leāuṭa namūnā 10.1b · daśama adhyāya ārambhaḥ.",
+          "pages": [245]
+        }
+      ]
+    },
+    {
+      "id": "10.2",
+      "anchor": "v2",
+      "displayNumber": "10.2",
+      "kind": "verse",
+      "lines": [
+        {
+          "id": "10.2a",
+          "sa": "प्रदर्शन नमूना १०.२अ · अन्तिम अध्याय सीमा परीक्षणम्।",
+          "iast": "pradarśana namūnā 10.2a · antima adhyāya sīmā parīkṣaṇam.",
+          "pages": [245]
+        },
+        {
+          "id": "10.2b",
+          "sa": "संस्कृत लेआउट नमूना १०.२ब · विद्यापाद समापन नमूना॥",
+          "iast": "saṃskṛta leāuṭa namūnā 10.2b · vidyāpāda samāpana namūnā.",
+          "pages": [245]
+        }
+      ]
+    }
+  ],
+  "passages": [
+    {
+      "id": "10-opening-demo",
+      "from": "10.1a",
+      "to": "10.2b",
+      "speaker": "siva",
+      "translations": [
+        {
+          "lang": "en",
+          "label": "English layout sample",
+          "text": "English layout sample (10.1–10.2): Adjacent preview chapter fixture verifying previous-chapter navigation back to Chapter 9 and last-chapter behavior at the end of the Vidyāpāda.",
+          "provenance": "local-preview-fixture",
+          "contributor": "interface-demo",
+          "reviewState": "draft",
+          "rightsCleared": false
+        },
+        {
+          "lang": "hi",
+          "label": "हिन्दी लेआउट नमूना",
+          "text": "हिन्दी लेआउट नमूना (१०.१–१०.२): यह संलग्न अध्याय नमूना अध्याय ९ की ओर वापसी और अन्तिम अध्याय के अंत व्यवहार की जांच करता है।",
+          "provenance": "local-preview-fixture",
+          "contributor": "interface-demo",
+          "reviewState": "draft",
+          "rightsCleared": false
+        }
+      ],
+      "notes": [
+        {
+          "lang": "en",
+          "label": "Reading note",
+          "text": "Chapter 10 is the final chapter of the Vidyāpāda. No next-chapter link appears at the bottom of this page.",
+          "provenance": "local-preview-fixture",
+          "contributor": "interface-demo",
+          "reviewState": "draft",
+          "rightsCleared": false
+        }
+      ]
+    }
+  ]
+}

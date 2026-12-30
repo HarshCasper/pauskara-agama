@@ -1,0 +1,57 @@
+{
+  "work": "Pauṣkara Āgama",
+  "workDevanagari": "पौष्करागमः",
+  "section": "Vidyāpāda",
+  "sectionSlug": "vidyapada",
+  "sectionDevanagari": "विद्यापादः",
+  "sectionSubtitleRoman": "Vidyāpāda · The knowledge section",
+  "subtitleDevanagari": "पौष्करागमः · विद्यापादः",
+  "intro": "In ten chapters of the Śaiva Siddhānta tradition, Śiva and the sages explore the self, time, and how we come to know the world.",
+  "description": "A lightweight, searchable digital reader for the Pauṣkara Āgama Vidyāpāda (Śaiva Āgama / Śaiva Siddhānta) with diplomatic Sanskrit, translations, reading notes, and source page references.",
+  "defaultLanguage": "en",
+  "defaultOrigin": "https://harshcasper.github.io",
+  "defaultPathPrefix": "/",
+  "corrections": {
+    "issueUrlBase": "https://github.com/HarshCasper/pauskara-agama/issues/new",
+    "guidance": "Cite the chapter and verse or line (for example, 9.13a), the source edition key (pauskara-vidya-local-v2), the PDF page number, and the translation language when reporting a reading or typography error."
+  },
+  "sources": [
+    {
+      "id": "pauskara-vidya-local-v2",
+      "shortLabel": "Vidyāpāda, PDF",
+      "shortCredit": "Himalayan Academy local v2 witness",
+      "title": "Pauṣkara Āgama (Vidyā Pāda)",
+      "localFile": "pauskara-agama-vidya-pada_v2.pdf",
+      "pageCount": 254,
+      "pageConvention": "One-based PDF viewer page numbers in the local v2 copy. Publisher downloads may differ in pagination.",
+      "translatorOrEditor": "Dr. S. P. Sabharathnam Sivacharyar (English translation in the publisher PDF; not copied into this repository)",
+      "publisher": "Himalayan Academy / Kauai's Hindu Monastery",
+      "publisherUrl": "https://www.himalayanacademy.com/books/pauskara-agama-vidya-pada/",
+      "notes": "On local v2 page 27 the first chapter ends. Another local file with the same page count omits that ending. Verify every verse against the witness before approval."
+    }
+  ],
+  "credits": {
+    "designInspiration": [
+      {
+        "name": "Vyāsa Mahābhārata",
+        "url": "https://vyas-mahabharat.com/",
+        "note": "Inspired the quiet contents list, continuous reading rhythm, compact navigation bar, and direct verse links."
+      },
+      {
+        "name": "IIT Kanpur Bhagavad Gītā Supersite",
+        "url": "https://heritage.iitk.ac.in/SBG/2.47",
+        "note": "Reference for direct verse citation addressing."
+      },
+      {
+        "name": "Hexapla",
+        "url": "https://rbturnbull.github.io/hexapla/index.html",
+        "note": "Reference for future parallel-text alignment if needed."
+      }
+    ],
+    "font": {
+      "name": "Noto Serif Devanagari",
+      "license": "SIL Open Font License 1.1",
+      "licenseFile": "src/assets/fonts/OFL-Noto-Serif-Devanagari.txt"
+    }
+  }
+}

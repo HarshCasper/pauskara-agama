@@ -1,0 +1,226 @@
+{% if item.type == "verse-segment" %}
+  {% if item.isFirstSegment %}
+  <article
+    class="verse-segment"
+    id="{{ item.domId }}"
+    data-anchor="{{ item.anchor }}"
+    data-verse-id="{{ item.verseId }}"
+    tabindex="-1"
+  >
+    <div class="verse-meta-row">
+      <a
+        href="#{{ item.anchor }}"
+        class="verse-citation"
+      >
+        <span class="visually-hidden">{{ 'Prose ' if item.kind == 'prose' else 'Verse ' }}</span>
+        <span lang="sa-Deva" aria-hidden="true">{{ item.displayDevanagari }}</span>
+        <span class="citation-sep" aria-hidden="true">·</span>
+        <span>{{ item.displayNumber }}</span>
+      </a>
+
+      <button
+        type="button"
+        class="copy-link-btn js-only"
+        data-copy-anchor="{{ item.anchor }}"
+        data-verse-id="{{ item.verseId }}"
+        aria-label="Copy link to {{ item.spokenLabel | lower }}"
+      >
+        {{ site.ui.reader.copyLink }}
+      </button>
+    </div>
+
+    {% if item.longPassageJump %}
+    <p class="long-passage-jump">
+      <span>Long passage ({{ item.longPassageJump.lineCount }} lines: {{ item.longPassageJump.rangeLabel }})</span>
+      <span aria-hidden="true">·</span>
+      <a href="#{{ item.longPassageJump.targetId }}">Jump to translation ↓</a>
+    </p>
+    {% endif %}
+
+    <div class="copy-fallback" data-copy-fallback="{{ item.anchor }}" hidden>
+      <label class="copy-fallback-label" for="copy-input-{{ item.anchor }}">
+        {{ site.ui.reader.copyUnavailable }}
+      </label>
+      <input
+        id="copy-input-{{ item.anchor }}"
+        type="text"
+        class="copy-fallback-input"
+        readonly
+      />
+    </div>
+
+    <div class="verse-lines">
+      {% for line in item.lines %}
+        {% if line.sa %}
+        <p class="sanskrit-line" id="{{ line.anchor }}" lang="sa-Deva" data-line-id="{{ line.id }}">{{ line.sa }}{% if site.isEditorial and line.isDraftLine %} <span class="editorial-badge" lang="en">Draft line</span>{% endif %}</p>
+        {% elif line.omission %}
+        <p class="omission-line" id="{{ line.anchor }}" data-line-id="{{ line.id }}">Omission ({{ line.id }}): {{ line.omission.reason }}</p>
+        {% elif site.isEditorial %}
+        <p class="omission-line" id="{{ line.anchor }}" data-line-id="{{ line.id }}">Blank draft line ({{ line.id }})</p>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    {% set hasSegmentIast = false %}
+    {% for line in item.lines %}{% if line.iast %}{% set hasSegmentIast = true %}{% endif %}{% endfor %}
+    {% if hasSegmentIast %}
+    <div class="layer-iast" lang="sa-Latn">
+      {% for line in item.lines %}
+        {% if line.iast %}
+        <p class="iast-line" data-line-id="{{ line.id }}">{{ line.iast }}{% if site.isEditorial and line.iastUnapproved %} <span class="editorial-badge" lang="en">Unapproved IAST</span>{% endif %}</p>
+        {% endif %}
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <p class="verse-source">
+      <span>{{ site.ui.reader.sourcePrefix }}</span>
+      <span class="source-sep" aria-hidden="true">·</span>
+      <span>{{ item.sourceCombinedLabel }}</span>
+      {% if item.editionCredit %}
+      <span class="source-sep" aria-hidden="true">·</span>
+      <span>{{ item.editionCredit }}</span>
+      {% endif %}
+    </p>
+  </article>
+  {% else %}
+  <div
+    class="verse-segment verse-segment--continuation"
+    data-anchor="{{ item.anchor }}"
+    data-verse-id="{{ item.verseId }}"
+  >
+    <p class="continuation-marker">
+      <span lang="sa-Deva" aria-hidden="true">{{ item.displayDevanagari }}</span>
+      <span aria-hidden="true">·</span>
+      <span>{{ item.displayNumber }} ({{ site.ui.reader.continuedFrom | lower }})</span>
+      {% if item.continuationSpeakerLabel %}
+      <span aria-hidden="true">·</span>
+      <span>{{ item.continuationSpeakerLabel }}</span>
+      {% endif %}
+    </p>
+
+    {% if item.longPassageJump %}
+    <p class="long-passage-jump">
+      <span>Long passage ({{ item.longPassageJump.lineCount }} lines: {{ item.longPassageJump.rangeLabel }})</span>
+      <span aria-hidden="true">·</span>
+      <a href="#{{ item.longPassageJump.targetId }}">Jump to translation ↓</a>
+    </p>
+    {% endif %}
+
+    <div class="verse-lines">
+      {% for line in item.lines %}
+        {% if line.sa %}
+        <p class="sanskrit-line" id="{{ line.anchor }}" lang="sa-Deva" data-line-id="{{ line.id }}">{{ line.sa }}{% if site.isEditorial and line.isDraftLine %} <span class="editorial-badge" lang="en">Draft line</span>{% endif %}</p>
+        {% elif line.omission %}
+        <p class="omission-line" id="{{ line.anchor }}" data-line-id="{{ line.id }}">Omission ({{ line.id }}): {{ line.omission.reason }}</p>
+        {% elif site.isEditorial %}
+        <p class="omission-line" id="{{ line.anchor }}" data-line-id="{{ line.id }}">Blank draft line ({{ line.id }})</p>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    {% set hasContIast = false %}
+    {% for line in item.lines %}{% if line.iast %}{% set hasContIast = true %}{% endif %}{% endfor %}
+    {% if hasContIast %}
+    <div class="layer-iast" lang="sa-Latn">
+      {% for line in item.lines %}
+        {% if line.iast %}
+        <p class="iast-line" data-line-id="{{ line.id }}">{{ line.iast }}{% if site.isEditorial and line.iastUnapproved %} <span class="editorial-badge" lang="en">Unapproved IAST</span>{% endif %}</p>
+        {% endif %}
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <p class="verse-source">
+      <span>{{ site.ui.reader.sourcePrefix }}</span>
+      <span class="source-sep" aria-hidden="true">·</span>
+      <span>{{ item.sourceCombinedLabel }}</span>
+    </p>
+  </div>
+  {% endif %}
+
+{% elif item.type == "passage" %}
+<div
+  class="passage-block{% if item.isLongPassage %} passage-block--long{% endif %}"
+  id="{{ item.domId }}"
+  data-passage-id="{{ item.id }}"
+  data-from-anchor="{{ item.fromAnchor }}"
+  data-to-anchor="{{ item.toAnchor }}"
+>
+  <div class="passage-header">
+    <span class="passage-speaker">{{ item.speakerLabel }}</span>
+    <span class="source-sep" aria-hidden="true">·</span>
+    <span class="passage-range">{{ site.ui.reader.rangeLinesPrefix }} {{ item.rangeLabel }}</span>
+    {% if item.isMultiVerse or item.fromAnchor != item.fromVerseAnchor %}
+    <a
+      href="#{{ item.fromAnchor }}"
+      class="passage-back-link"
+      aria-label="{{ site.ui.reader.backToStartLine | fmt({ ref: item.backTargetLabel }) }}"
+    >
+      <span aria-hidden="true">↑</span> {{ item.backTargetLabel }}
+    </a>
+    {% endif %}
+  </div>
+
+  {% if item.sections and item.sections.length > 1 %}
+  <nav class="passage-subsection-nav" aria-label="Subsections of {{ item.rangeLabel }}">
+    <span class="subsection-nav-label">Sections:</span>
+    {% for sec in item.sections %}
+    <a href="#{{ sec.fromAnchor }}" class="subsection-nav-link">{{ sec.rangeLabel }}</a>
+    {% endfor %}
+  </nav>
+  {% endif %}
+
+  {% for tr in item.translations %}
+  <div class="layer-translation layer-trans-{{ tr.lang }}" lang="{{ tr.lang }}">
+    <p class="layer-label">
+      {{ tr.label }}{% if site.isEditorial and tr.isDraft %} <span class="editorial-badge" lang="en">{{ tr.draftBadge or 'Draft' }}</span>{% endif %}
+    </p>
+    {% for paragraph in tr.paragraphs %}
+      {% if item.sections and item.sections.length == tr.paragraphs.length %}
+        {% set sec = item.sections[loop.index0] %}
+        <p class="subsection-cue" lang="en">
+          <a href="#{{ sec.fromAnchor }}" aria-label="Return to Sanskrit lines {{ sec.rangeLabel }}"><span aria-hidden="true">↑</span> {{ sec.rangeLabel }}</a>
+        </p>
+      {% endif %}
+      <p class="translation-prose">{{ paragraph }}</p>
+    {% endfor %}
+  </div>
+  {% endfor %}
+
+  {% for missingLang in item.missingLangs %}
+  <p class="layer-missing layer-missing-{{ missingLang }}" lang="en">
+    {{ site.ui.reader.missingLayer | fmt({ language: (missingLang | langName(site.ui)) }) }}
+  </p>
+  {% endfor %}
+
+  {% for note in item.notes %}
+  <aside
+    class="reading-note layer-note-{{ note.lang }}"
+    data-note-lang="{{ note.lang }}"
+    aria-label="{{ note.label }}"
+  >
+    <details class="reading-note-disclosure" open>
+      <summary class="reading-note-label">
+        <span>{{ note.label }}{% if site.isEditorial and note.isDraft %} <span class="editorial-badge" lang="en">{{ note.draftBadge or 'Draft' }}</span>{% endif %}</span>
+      </summary>
+      <div class="reading-note-body" lang="{{ note.lang }}">
+        {% for paragraph in note.paragraphs %}
+        <p>{{ paragraph }}</p>
+        {% endfor %}
+      </div>
+    </details>
+  </aside>
+  {% endfor %}
+
+  {% include "partials/source.njk" %}
+</div>
+
+{% elif item.type == "editorial-gap" %}
+<aside class="editorial-gap" aria-label="Editorial gap note">
+  <p>
+    <strong>Editorial note ({{ item.afterVerse }}–{{ item.beforeVerse }}):</strong>
+    {{ item.note }}
+  </p>
+</aside>
+{% endif %}

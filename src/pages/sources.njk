@@ -1,0 +1,108 @@
+---
+layout: layouts/base.njk
+permalink: /sources/index.html
+headerMode: home
+activePage: sources
+mainClass: prose-page
+---
+<article>
+  <h1 class="page-heading">{{ site.ui.pages.sourcesTitle }}</h1>
+
+  {% if site.hasAiWorkingChapters %}
+  <aside class="ai-working-notice" aria-label="AI-assisted working edition notice">
+    <p class="ai-working-notice-en">{{ site.aiDisclosureGlobalEn }}</p>
+    <p class="ai-working-notice-hi" lang="hi">{{ site.aiDisclosureGlobalHi }}</p>
+  </aside>
+  {% endif %}
+
+  <p>
+    Every verse and passage in this reader cites an explicit source identifier and page number so
+    readings can be checked against the reference witness.
+  </p>
+
+  <h2>Reference edition</h2>
+  {% for src in site.edition.sources %}
+  <section id="{{ src.id }}">
+    <h3>{{ src.title }}</h3>
+    <dl class="meta-dl">
+      <div class="meta-dl-row">
+        <dt>Edition identifier</dt>
+        <dd><code>{{ src.id }}</code></dd>
+      </div>
+      <div class="meta-dl-row">
+        <dt>Local witness file</dt>
+        <dd><code>{{ src.localFile }}</code> ({{ src.pageCount }} pages)</dd>
+      </div>
+      <div class="meta-dl-row">
+        <dt>Pagination convention</dt>
+        <dd>{{ src.pageConvention }}</dd>
+      </div>
+      <div class="meta-dl-row">
+        <dt>Publisher and reference</dt>
+        <dd>
+          {{ src.publisher }} ·
+          <a href="{{ src.publisherUrl }}" rel="noopener noreferrer">Publisher catalogue page</a>
+        </dd>
+      </div>
+      <div class="meta-dl-row">
+        <dt>Attribution note</dt>
+        <dd>{{ src.translatorOrEditor }}</dd>
+      </div>
+      <div class="meta-dl-row">
+        <dt>Witness notes</dt>
+        <dd>{{ src.notes }}</dd>
+      </div>
+    </dl>
+  </section>
+  {% endfor %}
+
+  <h2>Provisional chapter page map</h2>
+  <p>{{ site.chapterMap.notes }}</p>
+  <dl class="meta-dl">
+    {% for ch in site.allChapters %}
+    <div class="meta-dl-row">
+      <dt>Chapter {{ ch.paddedNumber }}</dt>
+      <dd>
+        {{ ch.workingTitle }} (PDF pp. {{ ch.pdfStart }}–{{ ch.pdfEnd }}, last printed verse
+        {{ ch.lastPrintedVerse }})
+      </dd>
+    </div>
+    {% endfor %}
+  </dl>
+
+  <section id="corrections">
+    <h2>Corrections process</h2>
+    <p>{{ site.edition.corrections.guidance }}</p>
+    {% if site.edition.corrections.issueUrlBase %}
+    <p>
+      Each passage provides a prefilled <strong>Suggest a correction</strong> link to the
+      <a href="{{ site.edition.corrections.issueUrlBase }}" rel="noopener noreferrer">public issue tracker</a>
+      carrying the chapter, verse or line range, source witness identifier, PDF page number,
+      Sanskrit reading, active translation languages, and website revision identifier where
+      available.
+    </p>
+    {% endif %}
+    <p>
+      Confirmed textual and typographic corrections are recorded in the repository's versioned log
+      (<code>content/corrections.json</code>). Current recorded corrections:
+      <strong>{{ site.corrections.entries.length }}</strong>.
+    </p>
+  </section>
+
+  <h2>Code licence and separate content rights</h2>
+  <p>
+    Website templates, stylesheets, scripts, and tests are released under the MIT licence
+    (<code>LICENSE-CODE</code>). That software licence covers code only and does not grant rights
+    over, or assert blanket public-domain status for, the Sanskrit transcription, translations, or
+    reading notes. Bundled Noto Serif Devanagari fonts are licensed under the SIL Open Font
+    Licence 1.1. Sanskrit witness editions, translations, and reading notes carry separate
+    provenance and rights clearances. No publisher PDF, page image, printed Roman transliteration,
+    or third-party English translation is copied or redistributed by this reader. Citation of the
+    reference edition does not imply endorsement by Himalayan Academy or Kauai's Hindu Monastery.
+  </p>
+
+  <p>
+    <a href="/">← {{ site.ui.nav.browseAllChapters }}</a> ·
+    <a href="/about/">{{ site.ui.nav.about }}</a>
+  </p>
+</article>

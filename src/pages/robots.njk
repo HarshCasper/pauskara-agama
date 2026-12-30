@@ -1,0 +1,9 @@
+---
+permalink: /robots.txt
+eleventyExcludeFromCollections: true
+---
+User-agent: *
+Allow: /
+{% if site.isRelease and site.pathPrefix == "/" %}
+Sitemap: {{ site.canonicalUrlFor('/sitemap.xml') }}
+{% endif %}

@@ -1,0 +1,12 @@
+---
+layout: layouts/base.njk
+pagination:
+  data: site.readableChapters
+  size: 1
+  alias: chapter
+permalink: "/{{ site.edition.sectionSlug }}/{{ chapter.slug }}/index.html"
+headerMode: reader
+showDisplayControl: true
+ogType: article
+---
+{% include "partials/reader.njk" %}
