@@ -381,25 +381,109 @@ function syncTargetedVerse() {
   return targetEl;
 }
 
+function syncHeaderHeightVar() {
+  const header = document.querySelector(".site-header");
+  if (!header) {
+    return 56;
+  }
+  const height = Math.ceil(header.getBoundingClientRect().height);
+  if (height > 0) {
+    document.documentElement.style.setProperty("--header-height", `${height}px`);
+  }
+  return height || 56;
+}
+
+function scrollTargetCleanly(targetEl) {
+  if (!targetEl) {
+    return;
+  }
+  const headerHeight = syncHeaderHeightVar();
+  const margin = 12;
+  const viewportHeight = window.innerHeight || document.documentElement.clientHeight || 680;
+  const seg = targetEl.classList.contains("sanskrit-line")
+    ? targetEl.closest(".verse-segment")
+    : null;
+
+  if (seg) {
+    const segRect = seg.getBoundingClientRect();
+    const lineRect = targetEl.getBoundingClientRect();
+    const span = lineRect.bottom - segRect.top;
+    const available = viewportHeight - headerHeight - margin * 2;
+    if (span <= available) {
+      const top = Math.max(0, Math.round(window.scrollY + segRect.top - headerHeight - margin));
+      window.scrollTo({ top, behavior: "auto" });
+      return;
+    }
+    let top = Math.max(0, Math.round(window.scrollY + lineRect.top - headerHeight - margin));
+    window.scrollTo({ top, behavior: "auto" });
+    const meta = seg.querySelector(".verse-meta-row");
+    if (meta) {
+      const metaRect = meta.getBoundingClientRect();
+      if (metaRect.bottom > 0 && metaRect.top < headerHeight) {
+        const nudge = Math.ceil(metaRect.bottom + 4);
+        const lineAfter = targetEl.getBoundingClientRect();
+        if (lineAfter.top - nudge >= headerHeight + 4) {
+          window.scrollTo({ top: window.scrollY + nudge, behavior: "auto" });
+        }
+      }
+    }
+    return;
+  }
+
+  const rect = targetEl.getBoundingClientRect();
+  const top = Math.max(0, Math.round(window.scrollY + rect.top - headerHeight - margin));
+  window.scrollTo({ top, behavior: "auto" });
+}
+
 function initHashTracking() {
   let userScrolled = false;
+  let internalScroll = false;
+  const runInternalScroll = (el) => {
+    if (!el) return;
+    internalScroll = true;
+    scrollTargetCleanly(el);
+    window.requestAnimationFrame(() => {
+      internalScroll = false;
+    });
+  };
+
   window.addEventListener(
     "scroll",
     () => {
-      userScrolled = true;
+      if (!internalScroll) {
+        userScrolled = true;
+      }
     },
-    { passive: true, once: true }
+    { passive: true }
   );
 
+  syncHeaderHeightVar();
+  window.addEventListener("resize", syncHeaderHeightVar, { passive: true });
+
   const initialTarget = syncTargetedVerse();
+  if (initialTarget) {
+    runInternalScroll(initialTarget);
+    window.addEventListener(
+      "load",
+      () => {
+        if (!userScrolled) {
+          runInternalScroll(initialTarget);
+        }
+      },
+      { once: true }
+    );
+  }
   window.addEventListener("hashchange", () => {
-    syncTargetedVerse();
+    const nextTarget = syncTargetedVerse();
+    if (nextTarget) {
+      runInternalScroll(nextTarget);
+    }
   });
 
   if (initialTarget && document.fonts?.ready) {
     document.fonts.ready.then(() => {
       if (!userScrolled) {
-        initialTarget.scrollIntoView({ behavior: "auto", block: "start" });
+        runInternalScroll(initialTarget);
       }
     });
   }

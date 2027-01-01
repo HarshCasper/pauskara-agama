@@ -22,6 +22,7 @@ function main() {
   const payloadReport = auditPublicRepositoryPayload({
     repoRoot,
     chaptersDir: env.RELEASE_CHAPTERS_DIR || null,
+    glossaryPath: env.RELEASE_GLOSSARY_PATH || null,
     env
   });
   if (!payloadReport.ok) {

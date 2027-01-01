@@ -266,4 +266,50 @@ test.describe("Phase 31 glossary, ten-chapter navigation, chapter search filter,
       }
     }
   });
+
+  test("deep-linked second-line anchors keep verse citation targets unobscured at 320x680 with zero axe violations", async ({
+    page
+  }) => {
+    test.setTimeout(60000);
+    const viewports = [
+      { width: 320, height: 680 },
+      { width: 360, height: 740 },
+      { width: 390, height: 844 },
+      { width: 430, height: 932 },
+      { width: 768, height: 1024 },
+      { width: 1440, height: 900 }
+    ];
+    for (const vp of viewports) {
+      await page.setViewportSize(vp);
+      await page.goto("about:blank");
+      await page.goto("/stress/vidyapada/4/#v50b", { waitUntil: "networkidle" });
+      const geom = await page.evaluate(() => {
+        const header = document.querySelector(".site-header")?.getBoundingClientRect();
+        const link = document.querySelector('a[href$="#v50"]')?.getBoundingClientRect();
+        const line = document.querySelector("#v50b")?.getBoundingClientRect();
+        return { header, link, line };
+      });
+      expect(geom.link.top, `link top at ${vp.width}x${vp.height}`).toBeGreaterThanOrEqual(
+        geom.header.bottom - 1
+      );
+      expect(geom.line.bottom, `line bottom at ${vp.width}x${vp.height}`).toBeLessThanOrEqual(
+        vp.height
+      );
+      if (vp.width === 320) {
+        for (const theme of ["light", "dark"]) {
+          await page.evaluate((t) => {
+            document.documentElement.dataset.theme = t;
+            document.documentElement.style.colorScheme = t;
+          }, theme);
+          const axe = await new AxeBuilder({ page })
+            .withTags(["wcag2a", "wcag2aa", "wcag22aa"])
+            .analyze();
+          expect(
+            axe.violations,
+            `Deep-link #v50b axe violations at ${vp.width}x${vp.height} (${theme})`
+          ).toEqual([]);
+        }
+      }
+    }
+  });
 });

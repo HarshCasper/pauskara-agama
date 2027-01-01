@@ -303,9 +303,10 @@ export function verifyReleaseOutput(outputDir, siteData) {
   assert(manifest.chapters.length > 0, "Release manifest contains zero approved chapters.");
 
   const allFiles = walkFiles(outputDir).filter((f) => /\.(html|json|xml|txt)$/.test(f));
-  const privateEvidenceRefs = manifest.chapters
-    .map((ch) => ch.privateEvidenceRef)
-    .filter(Boolean);
+  const privateEvidenceRefs = [
+    ...manifest.chapters.map((ch) => ch.privateEvidenceRef),
+    manifest.glossary?.privateEvidenceRef
+  ].filter(Boolean);
   for (const filePath of allFiles) {
     const rel = path.relative(outputDir, filePath);
     const body = readFileSync(filePath, "utf8");
@@ -326,6 +327,25 @@ export function verifyReleaseOutput(outputDir, siteData) {
       assert(
         html.includes("AI-assisted working edition"),
         `Canonical page "${pagePath}" must display AI-assisted working edition disclosure when ai-working chapters are published.`
+      );
+    }
+  }
+
+  const glossaryHtmlPath = path.join(outputDir, "glossary/index.html");
+  if (existsSync(glossaryHtmlPath)) {
+    const gHtml = readFileSync(glossaryHtmlPath, "utf8");
+    if (manifest.glossary?.available) {
+      assert(!gHtml.includes("noindex"), "Published glossary/index.html must not carry noindex.");
+      if (manifest.glossary.isAiWorking || manifest.hasAiWorkingChapters) {
+        assert(
+          gHtml.includes("AI-assisted working edition"),
+          "Published ai-working glossary/index.html must display bilingual AI disclosure."
+        );
+      }
+    } else {
+      assert(
+        gHtml.includes('content="noindex, nofollow"'),
+        "Unpublished glossary/index.html placeholder must carry noindex, nofollow."
       );
     }
   }

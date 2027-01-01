@@ -52,6 +52,7 @@ function parseArgs(argv) {
 export function auditPublicRepositoryPayload({
   repoRoot = process.cwd(),
   chaptersDir = null,
+  glossaryPath = null,
   env = process.env,
   targetOverride = null
 } = {}) {
@@ -131,14 +132,25 @@ export function auditPublicRepositoryPayload({
     }
   }
 
-  // Audit public glossary payload if present
-  const publicGlossaryPath = path.join(repoRoot, "content/glossary.json");
-  if (existsSync(publicGlossaryPath)) {
-    const gCheck = validateGlossaryPayload(JSON.parse(readFileSync(publicGlossaryPath, "utf8")), {
-      fileLabel: "content/glossary.json",
-      enforceReleaseSafety: true
+  // Audit public glossary payload (canonical content/glossary.json or explicit RELEASE_GLOSSARY_PATH)
+  const resolvedGlossaryPath = glossaryPath
+    ? path.resolve(repoRoot, glossaryPath)
+    : env.RELEASE_GLOSSARY_PATH
+      ? path.resolve(repoRoot, env.RELEASE_GLOSSARY_PATH)
+      : path.join(repoRoot, "content/glossary.json");
+  if (existsSync(resolvedGlossaryPath)) {
+    const fileLabel = path.relative(repoRoot, resolvedGlossaryPath) || path.basename(resolvedGlossaryPath);
+    const gCheck = validateGlossaryPayload(JSON.parse(readFileSync(resolvedGlossaryPath, "utf8")), {
+      fileLabel,
+      enforceReleaseSafety: true,
+      target,
+      allowAiWorking: true,
+      requireAiOptIn: false,
+      allowTestFixtures: false
     });
     errors.push(...gCheck.errors);
+  } else if (glossaryPath || env.RELEASE_GLOSSARY_PATH) {
+    errors.push(`Configured glossary path does not exist: ${glossaryPath || env.RELEASE_GLOSSARY_PATH}`);
   }
 
   // Flag stray unignored _site-* build directories at repository root before staging

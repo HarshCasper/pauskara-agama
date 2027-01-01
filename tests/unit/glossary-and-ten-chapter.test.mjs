@@ -3,7 +3,12 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync, readFileSync, existsSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { loadGlossaryForMode, validateGlossaryPayload } from "../../scripts/lib/glossary-loader.mjs";
+import {
+  computeGlossaryAuthorizationHash,
+  computeGlossaryContentHash,
+  loadGlossaryForMode,
+  validateGlossaryPayload
+} from "../../scripts/lib/glossary-loader.mjs";
 import { auditPublicRepositoryPayload } from "../../scripts/check-public-repo.mjs";
 import { loadSiteData } from "../../scripts/lib/content-loader.mjs";
 import { buildSearchIndexPayload } from "../../scripts/lib/search-index.mjs";
@@ -95,7 +100,82 @@ function makeSyntheticDraftChapter(num, pageStart) {
   };
 }
 
-test("glossary validator rejects testOnly, draft, and uncleared payloads in release mode", () => {
+function sealSyntheticGlossary({
+  editionTier = "human-reviewed",
+  distributionScope = "website-and-public-repo",
+  testOnly = false
+} = {}) {
+  const payload = {
+    schemaVersion: "1.0",
+    status: "published",
+    editionTier,
+    rightsCleared: true,
+    humanVerified: editionTier === "human-reviewed",
+    ...(testOnly ? { testOnly: true } : {}),
+    title: "Synthetic Sealed Glossary",
+    disclaimerEn:
+      editionTier === "ai-working"
+        ? "AI-assisted working edition glossary (human scholarly review pending)."
+        : "",
+    disclaimerHi:
+      editionTier === "ai-working"
+        ? "एआई-सहायता प्राप्त कार्यशील शब्दावली (मानव विद्वानों द्वारा समीक्षा शेष)।"
+        : "",
+    entries: [
+      {
+        id: "term-1",
+        sa: "तत्त्व",
+        iast: "tattva",
+        en: "synthetic principle",
+        hi: "कृत्रिम तत्त्व",
+        chapters: [9],
+        references: [{ chapter: 9, lineId: "9.2a", anchor: "v2a" }]
+      }
+    ],
+    review:
+      editionTier === "human-reviewed"
+        ? {
+            state: "approved",
+            humanVerified: true,
+            rightsCleared: true,
+            reviewedBy: "Synthetic Reviewer",
+            reviewedAt: "2027-01-01",
+            contentSha256: ""
+          }
+        : {
+            state: "ai_reviewed_owner_authorized",
+            humanVerified: false,
+            rightsCleared: true,
+            contentSha256: ""
+          },
+    ...(editionTier === "ai-working"
+      ? {
+          aiDisclosure: {
+            disclosed: true,
+            summaryEn: "AI-assisted working edition disclosure.",
+            summaryHi: "एआई-सहायता प्राप्त कार्यशील संस्करण सूचना।"
+          }
+        }
+      : {}),
+    ownerAuthorization: {
+      authorizedBy: "Synthetic Owner",
+      authorizedAt: "2027-01-01",
+      distributionScope,
+      evidenceRef: "SYN-GLOSS-2027-01",
+      sourceRightsCleared: true,
+      ...(editionTier === "ai-working"
+        ? { providerTermsCleared: true, aiDisclosureConfirmed: true }
+        : {}),
+      ownerAuthorizationSha256: ""
+    }
+  };
+  payload.review.contentSha256 = computeGlossaryContentHash(payload);
+  payload.ownerAuthorization.ownerAuthorizationSha256 = computeGlossaryAuthorizationHash(payload);
+  return payload;
+}
+
+test("glossary publication policy enforces status, tier, authorization hashes, AI opt-in, and destination scope", () => {
+  // Draft & testOnly rejected
   const draftPayload = {
     status: "draft",
     testOnly: true,
@@ -105,21 +185,119 @@ test("glossary validator rejects testOnly, draft, and uncleared payloads in rele
   const relCheck = validateGlossaryPayload(draftPayload, { enforceReleaseSafety: true });
   assert.equal(relCheck.valid, false);
   assert.ok(relCheck.errors.some((e) => e.includes("testOnly")));
-  assert.ok(relCheck.errors.some((e) => e.includes("draft")));
-  assert.ok(relCheck.errors.some((e) => e.includes("rightsCleared")));
+  assert.ok(relCheck.errors.some((e) => e.includes('status="published"')));
+  assert.ok(relCheck.errors.some((e) => e.includes("editionTier")));
 
-  const okRelease = validateGlossaryPayload(
-    {
-      status: "published",
-      rightsCleared: true,
-      entries: [{ id: "term-1", sa: "तत्त्व", iast: "tattva", en: "principle", hi: "तत्त्व" }]
-    },
-    { enforceReleaseSafety: true }
+  // Codex reproduced case: rightsCleared=true + distributionScope=website-only without status or ownerAuthorization
+  const codexCase = {
+    rightsCleared: true,
+    distributionScope: "website-only",
+    entries: [{ id: "term-1", sa: "तत्त्व", en: "principle" }]
+  };
+  const codexCheck = validateGlossaryPayload(codexCase, {
+    enforceReleaseSafety: true,
+    target: "github-pages"
+  });
+  assert.equal(codexCheck.valid, false);
+  assert.ok(codexCheck.errors.some((e) => e.includes('status="published"')));
+  assert.ok(codexCheck.errors.some((e) => e.includes("editionTier")));
+  assert.ok(codexCheck.errors.some((e) => e.includes("ownerAuthorization")));
+
+  // Sealed human-reviewed glossary passes for github-pages
+  const validHuman = sealSyntheticGlossary({
+    editionTier: "human-reviewed",
+    distributionScope: "website-and-public-repo"
+  });
+  assert.equal(
+    validateGlossaryPayload(validHuman, { enforceReleaseSafety: true, target: "github-pages" }).valid,
+    true
   );
-  assert.equal(okRelease.valid, true);
+
+  // Mutating any entry invalidates both contentSha256 and ownerAuthorizationSha256
+  const mutated = structuredClone(validHuman);
+  mutated.entries[0].en = "altered principle";
+  const mutatedCheck = validateGlossaryPayload(mutated, {
+    enforceReleaseSafety: true,
+    target: "github-pages"
+  });
+  assert.equal(mutatedCheck.valid, false);
+  assert.ok(mutatedCheck.errors.some((e) => e.includes("contentSha256")));
+  assert.ok(mutatedCheck.errors.some((e) => e.includes("ownerAuthorizationSha256")));
+
+  // Destination scope enforcement: website-only & custom-verified-host blocked on github-pages, allowed on local target
+  const websiteOnly = sealSyntheticGlossary({
+    editionTier: "human-reviewed",
+    distributionScope: "website-only"
+  });
+  assert.equal(
+    validateGlossaryPayload(websiteOnly, { enforceReleaseSafety: true, target: "github-pages" }).valid,
+    false
+  );
+  assert.equal(
+    validateGlossaryPayload(websiteOnly, { enforceReleaseSafety: true, target: "website-only" }).valid,
+    true
+  );
+
+  const customHost = sealSyntheticGlossary({
+    editionTier: "ai-working",
+    distributionScope: "custom-verified-host"
+  });
+  assert.equal(
+    validateGlossaryPayload(customHost, {
+      enforceReleaseSafety: true,
+      target: "github-pages",
+      allowAiWorking: true,
+      requireAiOptIn: true
+    }).valid,
+    false
+  );
+  assert.equal(
+    validateGlossaryPayload(customHost, {
+      enforceReleaseSafety: true,
+      target: "custom-verified-host",
+      allowAiWorking: true,
+      requireAiOptIn: true
+    }).valid,
+    true
+  );
+
+  // ai-working glossary requires explicit opt-in during release builds and rejects humanVerified=true
+  const validAi = sealSyntheticGlossary({
+    editionTier: "ai-working",
+    distributionScope: "website-and-public-repo"
+  });
+  assert.equal(
+    validateGlossaryPayload(validAi, {
+      enforceReleaseSafety: true,
+      target: "github-pages",
+      allowAiWorking: false,
+      requireAiOptIn: true
+    }).valid,
+    false
+  );
+  assert.equal(
+    validateGlossaryPayload(validAi, {
+      enforceReleaseSafety: true,
+      target: "github-pages",
+      allowAiWorking: true,
+      requireAiOptIn: true
+    }).valid,
+    true
+  );
+  const badAi = structuredClone(validAi);
+  badAi.review.humanVerified = true;
+  assert.equal(
+    validateGlossaryPayload(badAi, {
+      enforceReleaseSafety: true,
+      target: "github-pages",
+      allowAiWorking: true,
+      requireAiOptIn: true
+    }).valid,
+    false
+  );
 });
 
-test("glossary loader isolates preview, editorial, and release modes and filters links to readable chapters", () => {
+test("glossary loader isolates preview, editorial, and release modes and enforces GitHub Actions and pre-push checks", () => {
   const tmpDir = mkdtempSync(path.join(os.tmpdir(), "pa-gloss-"));
   try {
     const draftGlossary = path.join(tmpDir, "draft-glossary.json");
@@ -158,17 +336,29 @@ test("glossary loader isolates preview, editorial, and release modes and filters
     assert.equal(ed.entries[0].references.length, 1);
     assert.equal(ed.entries[0].references[0].url, "/vidyapada/9/#v2a");
 
-    // Release mode never loads drafts/glossary.json
-    const rel = loadGlossaryForMode(
-      repoRoot,
-      "release",
-      { RELEASE_GLOSSARY_PATH: path.join(tmpDir, "nonexistent.json") },
-      readableOnly9
+    // Release mode rejects explicit missing RELEASE_GLOSSARY_PATH and rejects ALLOW_TEST_FIXTURES in GitHub Actions
+    assert.throws(
+      () =>
+        loadGlossaryForMode(
+          repoRoot,
+          "release",
+          { RELEASE_GLOSSARY_PATH: path.join(tmpDir, "nonexistent.json") },
+          readableOnly9
+        ),
+      /RELEASE_GLOSSARY_PATH/
     );
-    assert.equal(rel.available, false);
-    assert.equal(rel.entries.length, 0);
+    assert.throws(
+      () =>
+        loadGlossaryForMode(
+          repoRoot,
+          "release",
+          { GITHUB_ACTIONS: "true", ALLOW_TEST_FIXTURES: "1" },
+          readableOnly9
+        ),
+      /ALLOW_TEST_FIXTURES/
+    );
 
-    // Pre-push payload audit rejects unsafe public content/glossary.json
+    // Pre-push payload audit rejects unsafe, draft, and website-only glossaries for github-pages
     const fakeRoot = path.join(tmpDir, "fake-repo");
     mkdirSync(path.join(fakeRoot, "content/chapters"), { recursive: true });
     for (const f of ["edition.json", "chapter-map.json"]) {
@@ -178,9 +368,29 @@ test("glossary loader isolates preview, editorial, and release modes and filters
       );
     }
     writeFileSync(path.join(fakeRoot, "content/glossary.json"), readFileSync(draftGlossary));
-    const audit = auditPublicRepositoryPayload({ repoRoot: fakeRoot });
-    assert.equal(audit.ok, false);
-    assert.ok(audit.errors.some((e) => e.includes("content/glossary.json")));
+    const draftAudit = auditPublicRepositoryPayload({ repoRoot: fakeRoot });
+    assert.equal(draftAudit.ok, false);
+    assert.ok(draftAudit.errors.some((e) => e.includes("content/glossary.json")));
+
+    const websiteOnlyPath = path.join(tmpDir, "website-only-glossary.json");
+    writeFileSync(
+      websiteOnlyPath,
+      JSON.stringify(sealSyntheticGlossary({ editionTier: "human-reviewed", distributionScope: "website-only" }))
+    );
+    const ghScopeAudit = auditPublicRepositoryPayload({
+      repoRoot: fakeRoot,
+      glossaryPath: websiteOnlyPath,
+      targetOverride: "github-pages"
+    });
+    assert.equal(ghScopeAudit.ok, false);
+    assert.ok(ghScopeAudit.errors.some((e) => e.includes("website-and-public-repo")));
+
+    const localScopeAudit = auditPublicRepositoryPayload({
+      repoRoot: fakeRoot,
+      glossaryPath: websiteOnlyPath,
+      targetOverride: "website-only"
+    });
+    assert.equal(localScopeAudit.ok, true);
   } finally {
     rmSync(tmpDir, { recursive: true, force: true });
   }

@@ -590,11 +590,14 @@ export function loadSiteData({ repoRoot, env = process.env } = {}) {
     verses: ch.verseJumpItems
   }));
 
+  const glossary = loadGlossaryForMode(repoRoot, mode, env, readableChapters);
+
   const sitemapUrls = isRelease
     ? [
         buildCanonicalUrl(origin, pathPrefix, "/"),
         buildCanonicalUrl(origin, pathPrefix, "/about/"),
         buildCanonicalUrl(origin, pathPrefix, "/sources/"),
+        ...(glossary.available ? [buildCanonicalUrl(origin, pathPrefix, "/glossary/")] : []),
         ...readableChapters.map((ch) => ch.canonicalUrl)
       ]
     : [];
@@ -605,7 +608,7 @@ export function loadSiteData({ repoRoot, env = process.env } = {}) {
     if (ch.capabilities.availableTranslations.includes("en")) activeLayerLabels.add("English");
     if (ch.capabilities.availableTranslations.includes("hi")) activeLayerLabels.add("Hindi");
   }
-  const hasAiWorkingChapters = readableChapters.some((ch) => ch.isAiWorking);
+  const hasAiWorkingChapters = readableChapters.some((ch) => ch.isAiWorking) || (glossary.available && glossary.isAiWorking);
   const adaptiveSiteDescription =
     readableChapters.length > 0
       ? hasAiWorkingChapters
@@ -623,12 +626,19 @@ export function loadSiteData({ repoRoot, env = process.env } = {}) {
     aiDisclosureGlobalEn: AI_DISCLOSURE_GLOBAL_EN,
     aiDisclosureGlobalHi: AI_DISCLOSURE_GLOBAL_HI,
     sitemapUrls,
+    glossary: {
+      available: glossary.available,
+      editionTier: glossary.editionTier,
+      isAiWorking: glossary.isAiWorking,
+      privateEvidenceRef: glossary.privateEvidenceRef,
+      entryCount: glossary.entries.length,
+      canonicalUrl: buildCanonicalUrl(origin, pathPrefix, "/glossary/")
+    },
     chapters: readableChapters.map((ch) =>
       collectChapterReleaseManifest(ch, loadedByNumber.get(ch.number).data, allowTestFixtures)
     )
   };
 
-  const glossary = loadGlossaryForMode(repoRoot, mode, env, readableChapters);
   const totalVerseCount = readableChapters.reduce((sum, ch) => sum + ch.verseCount, 0);
   const totalLineCount = readableChapters.reduce((sum, ch) => sum + ch.lineJumpItems.length, 0);
 

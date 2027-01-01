@@ -2073,6 +2073,14 @@ a.chapter-row:hover .chapter-title {
   text-decoration: underline;
 }
 
+.glossary-contextual-note {
+  margin: 0.45rem 0 0;
+  font-family: var(--font-ui);
+  font-size: 0.8125rem;
+  font-style: italic;
+  color: var(--color-text-muted);
+}
+
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   *,

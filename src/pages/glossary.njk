@@ -103,6 +103,8 @@ loadGlossaryScript: true
           <a href="{{ ref.url }}" class="glossary-ref-link">{{ ref.lineId }}</a>
           {% endfor %}
         </div>
+        {% elif entry.contextualEntry %}
+        <p class="glossary-contextual-note">Contextual glossary entry (no verbatim Sanskrit occurrence in these chapters).</p>
         {% endif %}
       </dd>
     </div>

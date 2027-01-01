@@ -81,7 +81,8 @@ export function resolveReleaseTarget(env = process.env) {
   return target;
 }
 
-export function evaluateDistributionScopeForTarget(scope, target, chapterNumber) {
+export function evaluateDistributionScopeForTarget(scope, target, subjectLabel) {
+  const label = typeof subjectLabel === "number" ? `Chapter ${subjectLabel}` : String(subjectLabel || "Content");
   if (!ALLOWED_RELEASE_TARGETS.has(target)) {
     return {
       allowed: false,
@@ -94,7 +95,7 @@ export function evaluateDistributionScopeForTarget(scope, target, chapterNumber)
       return {
         allowed: false,
         error:
-          `Chapter ${chapterNumber} has ownerAuthorization.distributionScope="${scope || "unset"}", ` +
+          `${label} has ownerAuthorization.distributionScope="${scope || "unset"}", ` +
           'which is not permitted for RELEASE_TARGET="github-pages" or a public Git repository. ' +
           'GitHub releases require distributionScope="website-and-public-repo". ' +
           'For a website-only static build outside GitHub, run locally with RELEASE_TARGET=website-only and keep the JSON outside public Git.'
@@ -103,7 +104,7 @@ export function evaluateDistributionScopeForTarget(scope, target, chapterNumber)
     return {
       allowed: false,
       error:
-        `Chapter ${chapterNumber} has ownerAuthorization.distributionScope="${scope || "unset"}", ` +
+        `${label} has ownerAuthorization.distributionScope="${scope || "unset"}", ` +
         `which is not permitted for RELEASE_TARGET="${target}" (allowed: ${[...allowedScopes].join(", ")}).`
     };
   }
