@@ -7,8 +7,8 @@ This guide describes the multi-chapter architecture, reading modes, search behav
 The reader supports all ten chapters (*paṭalas*) defined in `content/chapter-map.json`, rendered in numeric order under `/vidyapada/<chapter>/`.
 
 - **Table of contents**: Lists all ten chapters with provisional working titles, verse counts, availability badges, and direct links for loaded chapters.
-- **Sequential navigation**: Each chapter page provides previous and next chapter links across available chapters, plus a verse jump control supporting numeric and exact-line lookups (for example `9.2`, `९.२`, or `9.3b`).
-- **Stable anchors**: Every verse group and physical Sanskrit line exposes a deterministic HTML anchor (for example `#v2` and `#v3b`) with copyable permanent links and safe fallback when JavaScript is disabled.
+- **Sequential navigation**: Each chapter page provides previous and next chapter links across available chapters, a subtle top reading progress bar, keyboard shortcuts (`[` and `]` for previous and next chapter, `g` to open the verse jump panel, `/` to open search), and a verse jump control supporting numeric and exact-line lookups (for example `9.2`, `९.२`, or `9.3b`).
+- **Stable anchors and citations**: Every verse group and physical Sanskrit line exposes a deterministic HTML anchor (for example `#v2` and `#v3b`) with both Copy link and Copy citation controls and safe fallback when JavaScript is disabled.
 
 ## Supported language and script layers
 
@@ -28,6 +28,15 @@ Client-side search reads a static build-time `search-index.json` generated exclu
 - **Reference queries**: Accepts ASCII or Devanagari digits (`9.2`, `९.२`, `09:02`, `9.3b`) and routes directly to exact verses or lines without jumping silently to neighbors when a reference is unavailable.
 - **Multilingual text**: Indexes Devanagari Sanskrit (preserving vowel marks so `माया` stays distinct from `मय`), diacritic-folded Latin terms, English, Hindi, and curated alias tables in `content/terms.json`.
 - **Subsection routing**: Long passages declaring ordered `sections` route search hits directly to the matching subsection anchor and reveal the matching language layer automatically.
+- **Chapter filtering**: When multiple chapters are loaded, chapter filter chips narrow results without re-downloading the index and synchronize cleanly with URL query parameters (`?q=...&ch=...`).
+
+## Philosophical glossary
+
+When a glossary payload is available for the active build mode, `/glossary/` renders a searchable Sanskrit, IAST, English, and Hindi terminology index with chapter filter chips, contextual distinctions, and direct verse links:
+
+- **Preview mode**: Loads the synthetic fixture `fixtures/preview/glossary.json` (`testOnly: true`).
+- **Private editorial mode**: Loads the gitignored `drafts/glossary.json` when present.
+- **Public release mode**: Loads `content/glossary.json` only when explicitly present, non-draft, non-testOnly, and marked `rightsCleared: true`. Public builds keep `content/glossary.json` absent until rights clearance is documented.
 
 ## Accessibility and responsive behavior
 

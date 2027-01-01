@@ -1,0 +1,73 @@
+{
+  "schemaVersion": "1.0",
+  "status": "preview",
+  "testOnly": true,
+  "humanVerified": false,
+  "rightsCleared": false,
+  "title": "Demonstration Glossary (Synthetic Preview)",
+  "disclaimerEn": "Synthetic demonstration glossary entries for local layout, search, and accessibility testing only. Do not treat as canonical scripture or commentary.",
+  "disclaimerHi": "स्थानीय लेआउट, खोज और सुगम्यता परीक्षण के लिए केवल कृत्रिम नमूना शब्दावली प्रविष्टियाँ। इन्हें प्रामाणिक शास्त्र या भाष्य न मानें।",
+  "entries": [
+    {
+      "id": "demo-pramana",
+      "sa": "प्रमाण",
+      "iast": "pramāṇa",
+      "en": "means of valid knowledge (synthetic preview entry)",
+      "hi": "प्रमाण (नमूना प्रविष्टि)",
+      "note": "Synthetic test entry demonstrating Devanagari, IAST folding, English, and Hindi filtering.",
+      "distinctions": [
+        "Preview fixture demonstration: links to synthetic chapter 9 verse anchor."
+      ],
+      "chapters": [9],
+      "references": [
+        { "chapter": 9, "lineId": "9.2a", "anchor": "v2a" }
+      ]
+    },
+    {
+      "id": "demo-pratyaksa",
+      "sa": "प्रत्यक्ष",
+      "iast": "pratyakṣa",
+      "en": "direct perception (synthetic preview entry)",
+      "hi": "प्रत्यक्ष (नमूना प्रविष्टि)",
+      "note": "Synthetic test entry demonstrating multi-chapter reference filtering.",
+      "distinctions": [
+        "Preview fixture demonstration: direct perception term for layout verification."
+      ],
+      "chapters": [9],
+      "references": [
+        { "chapter": 9, "lineId": "9.3b", "anchor": "v3b" }
+      ]
+    },
+    {
+      "id": "demo-maya",
+      "sa": "माया",
+      "iast": "māyā",
+      "en": "material substrate (synthetic preview entry)",
+      "hi": "माया (नमूना प्रविष्टि)",
+      "note": "Synthetic test entry verifying Devanagari vowel-mark distinction.",
+      "distinctions": [
+        "Distinct from unrelated stems lacking vowel signs."
+      ],
+      "chapters": [9, 10],
+      "references": [
+        { "chapter": 9, "lineId": "9.2b", "anchor": "v2b" },
+        { "chapter": 10, "lineId": "10.1a", "anchor": "v1a" }
+      ]
+    },
+    {
+      "id": "demo-agama",
+      "sa": "आगम",
+      "iast": "āgama",
+      "en": "authoritative scripture (synthetic preview entry)",
+      "hi": "आगम (नमूना प्रविष्टि)",
+      "note": "Synthetic test entry linked to demonstration chapter 10.",
+      "distinctions": [
+        "Preview fixture demonstration for chapter 10 filtering."
+      ],
+      "chapters": [10],
+      "references": [
+        { "chapter": 10, "lineId": "10.1a", "anchor": "v1a" }
+      ]
+    }
+  ]
+}

@@ -7,7 +7,9 @@ let hydratedIndex = null;
 let inFlightIndexPromise = null;
 let requestSeq = 0;
 let lastQuery = "";
+let activeChapterFilter = "all";
 let allResults = [];
+let filteredResults = [];
 let visibleCount = PAGE_SIZE;
 let isComposing = false;
 
@@ -21,12 +23,18 @@ function resolveUrl(urlPath) {
   return `${base}${clean}`;
 }
 
-function buildQueryUrl(query) {
+function buildQueryUrl(query, chapterFilter = activeChapterFilter) {
   const url = new URL(window.location.href);
   if (query) {
     url.searchParams.set("q", query);
   } else {
     url.searchParams.delete("q");
+  }
+  url.searchParams.delete("chapter");
+  if (chapterFilter && chapterFilter !== "all") {
+    url.searchParams.set("ch", String(chapterFilter));
+  } else {
+    url.searchParams.delete("ch");
   }
   return url.toString();
 }
@@ -34,6 +42,12 @@ function buildQueryUrl(query) {
 function getQueryFromLocation() {
   const params = new URLSearchParams(window.location.search);
   return (params.get("q") || "").trim();
+}
+
+function getChapterFilterFromLocation() {
+  const params = new URLSearchParams(window.location.search);
+  const ch = (params.get("ch") || params.get("chapter") || "").trim();
+  return /^\d+$/.test(ch) ? ch : "all";
 }
 
 function fetchSearchIndex() {
@@ -185,14 +199,14 @@ function formatReferenceError(err) {
 
 function renderList(listEl, moreRowEl, moreBtnEl, query) {
   listEl.textContent = "";
-  const slice = allResults.slice(0, visibleCount);
+  const slice = filteredResults.slice(0, visibleCount);
   for (const item of slice) {
     listEl.appendChild(createResultItem(item, query));
   }
-  const hasMore = allResults.length > visibleCount;
+  const hasMore = filteredResults.length > visibleCount;
   moreRowEl.hidden = !hasMore;
   if (hasMore) {
-    moreBtnEl.textContent = `Show more results (showing ${slice.length} of ${allResults.length})`;
+    moreBtnEl.textContent = `Show more results (showing ${slice.length} of ${filteredResults.length})`;
   }
 }
 
@@ -207,10 +221,42 @@ function initSearchPage() {
   const resultsEl = document.getElementById("search-results");
   const moreRow = document.getElementById("search-more-row");
   const moreBtn = document.getElementById("search-more-btn");
+  const chapterChips = [...document.querySelectorAll("[data-search-chapter]")];
 
   if (!form || !input || !resultsEl) {
     return;
   }
+
+  const syncChipState = () => {
+    for (const chip of chapterChips) {
+      const selected = (chip.dataset.searchChapter || "all") === activeChapterFilter;
+      chip.classList.toggle("is-active", selected);
+      chip.setAttribute("aria-pressed", String(selected));
+    }
+  };
+
+  const renderFiltered = (query) => {
+    filteredResults =
+      activeChapterFilter === "all"
+        ? allResults
+        : allResults.filter((item) => String(item.chapter) === String(activeChapterFilter));
+    visibleCount = PAGE_SIZE;
+
+    if (filteredResults.length === 0) {
+      resultsEl.textContent = "";
+      moreRow.hidden = true;
+      const chNote = activeChapterFilter === "all" ? "" : ` in Chapter ${activeChapterFilter}`;
+      statusEl.textContent = `No matches found for "${query}"${chNote}.`;
+      return;
+    }
+
+    const chNote = activeChapterFilter === "all" ? "" : ` in Chapter ${activeChapterFilter}`;
+    statusEl.textContent =
+      filteredResults.length === 1
+        ? `1 result${chNote}`
+        : `${filteredResults.length} results${chNote}`;
+    renderList(resultsEl, moreRow, moreBtn, query);
+  };
 
   const updateClearVisibility = () => {
     if (clearBtn) {
@@ -227,9 +273,9 @@ function initSearchPage() {
     updateClearVisibility();
 
     if (historyMode === "push") {
-      const nextUrl = buildQueryUrl(query);
+      const nextUrl = buildQueryUrl(query, activeChapterFilter);
       if (nextUrl !== window.location.href) {
-        window.history.pushState({ q: query }, "", nextUrl);
+        window.history.pushState({ q: query, ch: activeChapterFilter }, "", nextUrl);
       }
     } else if (historyMode === "replace") {
       syncCurrentQueryIntoHistory(query);
@@ -239,6 +285,7 @@ function initSearchPage() {
 
     if (!query) {
       allResults = [];
+      filteredResults = [];
       resultsEl.textContent = "";
       moreRow.hidden = true;
       statusEl.textContent = "Enter a reference or term to search the available chapters.";
@@ -254,6 +301,7 @@ function initSearchPage() {
 
       if (outcome.referenceError) {
         allResults = [];
+        filteredResults = [];
         resultsEl.textContent = "";
         moreRow.hidden = true;
         statusEl.textContent = formatReferenceError(outcome.referenceError);
@@ -261,21 +309,13 @@ function initSearchPage() {
       }
 
       allResults = outcome.results;
-      if (allResults.length === 0) {
-        resultsEl.textContent = "";
-        moreRow.hidden = true;
-        statusEl.textContent = `No matches found for "${query}".`;
-        return;
-      }
-
-      statusEl.textContent =
-        allResults.length === 1 ? "1 result" : `${allResults.length} results`;
-      renderList(resultsEl, moreRow, moreBtn, query);
+      renderFiltered(query);
     } catch (_) {
       if (seq !== requestSeq) {
         return;
       }
       allResults = [];
+      filteredResults = [];
       resultsEl.textContent = "";
       moreRow.hidden = true;
       statusEl.textContent = "";
@@ -283,6 +323,17 @@ function initSearchPage() {
       errorBox.hidden = false;
     }
   };
+
+  for (const chip of chapterChips) {
+    chip.addEventListener("click", () => {
+      activeChapterFilter = chip.dataset.searchChapter || "all";
+      syncChipState();
+      syncCurrentQueryIntoHistory(lastQuery);
+      if (lastQuery) {
+        renderFiltered(lastQuery);
+      }
+    });
+  }
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -333,10 +384,14 @@ function initSearchPage() {
 
   window.addEventListener("popstate", () => {
     const q = getQueryFromLocation();
+    activeChapterFilter = getChapterFilterFromLocation();
+    syncChipState();
     input.value = q;
     executeQuery(q, { historyMode: "none" });
   });
 
+  activeChapterFilter = getChapterFilterFromLocation();
+  syncChipState();
   const initialQuery = getQueryFromLocation();
   if (initialQuery) {
     input.value = initialQuery;

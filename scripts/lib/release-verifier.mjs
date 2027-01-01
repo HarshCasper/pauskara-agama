@@ -10,6 +10,7 @@ const FORBIDDEN_RELEASE_MARKERS = [
   "हिन्दी लेआउट नमूना",
   "DRAFT_LEAK_SENTINEL_MUST_NOT_APPEAR",
   "UNREVIEWED_NOTE_SENTINEL_MUST_NOT_APPEAR",
+  "Demonstration Glossary (Synthetic Preview)",
   "/Users/",
   "api-subscription-key"
 ];

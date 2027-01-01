@@ -54,6 +54,19 @@ loadSearchScript: true
     {% endfor %}
   </div>
 
+  {% if site.readableChapters.length > 1 %}
+  <div id="search-chapter-filters" class="filter-chip-row js-only" role="group" aria-label="Filter search results by chapter">
+    <button type="button" class="filter-chip is-active" data-search-chapter="all" aria-pressed="true">
+      All chapters
+    </button>
+    {% for ch in site.readableChapters %}
+    <button type="button" class="filter-chip" data-search-chapter="{{ ch.number }}" aria-pressed="false">
+      Ch {{ ch.number }}
+    </button>
+    {% endfor %}
+  </div>
+  {% endif %}
+
   <noscript>
     <div class="search-error-box">
       <p>{{ site.ui.search.noJsNotice }}</p>

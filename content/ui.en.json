@@ -8,6 +8,7 @@
   "nav": {
     "chapters": "Chapters",
     "search": "Search",
+    "glossary": "Glossary",
     "display": "Display",
     "menu": "Settings",
     "themeToggle": "Switch color theme",
@@ -40,6 +41,8 @@
     "jumpQuickLinks": "Verses in this chapter",
     "copyLink": "Copy link",
     "copied": "Link copied",
+    "copyCitation": "Copy citation",
+    "citationCopied": "Citation copied",
     "copyUnavailable": "Copy this address manually:",
     "sourcePrefix": "Source",
     "readingNoteLabel": "Reading note",

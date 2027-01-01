@@ -458,6 +458,114 @@ function initCopyButtons() {
       }
     });
   });
+
+  document.querySelectorAll(".copy-citation-btn").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const anchor = button.dataset.copyCitation;
+      const verseId = button.dataset.verseId || anchor;
+      const sourceLabel = button.dataset.sourceLabel || "";
+      const permalink = buildVersePermalink(anchor);
+      const originalText = button.textContent;
+      const segments = document.querySelectorAll(
+        `.verse-segment[data-verse-id="${CSS.escape(verseId)}"] .sanskrit-line`
+      );
+      const sanskrit = [...segments]
+        .map((el) =>
+          [...el.childNodes]
+            .filter((n) => n.nodeType === Node.TEXT_NODE)
+            .map((n) => n.textContent)
+            .join("")
+            .trim()
+        )
+        .filter(Boolean)
+        .join("\n");
+      const citationText = [
+        `Pauṣkara Āgama, Vidyāpāda ${verseId}${sourceLabel ? ` (${sourceLabel})` : ""}`,
+        sanskrit,
+        permalink
+      ]
+        .filter(Boolean)
+        .join("\n");
+
+      if (!navigator.clipboard?.writeText) {
+        showCopyFallback(anchor, citationText, verseId);
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(citationText);
+        button.textContent = "Citation copied";
+        announce(`Citation for verse ${verseId} copied.`);
+        window.setTimeout(() => {
+          button.textContent = originalText;
+        }, 2000);
+      } catch (_) {
+        showCopyFallback(anchor, citationText, verseId);
+      }
+    });
+  });
+}
+
+function initReadingProgress() {
+  const bar = document.getElementById("reading-progress-bar");
+  if (!bar) {
+    return;
+  }
+  const update = () => {
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+    bar.style.width = `${(ratio * 100).toFixed(1)}%`;
+  };
+  update();
+  window.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update, { passive: true });
+}
+
+function initKeyboardShortcuts() {
+  const isChapter = Boolean(document.documentElement.dataset.chapter);
+  if (!isChapter) {
+    return;
+  }
+  document.addEventListener("keydown", (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) {
+      return;
+    }
+    const tag = event.target?.tagName;
+    if (
+      tag === "INPUT" ||
+      tag === "TEXTAREA" ||
+      tag === "SELECT" ||
+      event.target?.isContentEditable
+    ) {
+      return;
+    }
+    if (event.key === "[") {
+      const prev = document.querySelector(".pagination-prev a.pagination-link");
+      if (prev) {
+        window.location.href = prev.href;
+      }
+    } else if (event.key === "]") {
+      const next = document.querySelector(".pagination-next a.pagination-link");
+      if (next) {
+        window.location.href = next.href;
+      }
+    } else if (event.key === "g") {
+      const disc = document.getElementById("jump-disclosure");
+      const refInput = document.getElementById("jump-ref-input");
+      if (disc) {
+        event.preventDefault();
+        disc.open = true;
+        refInput?.focus();
+      }
+    } else if (event.key === "/") {
+      event.preventDefault();
+      window.location.href = resolveSiteUrl("search/");
+    } else if (event.key === "d") {
+      document.getElementById("display-toggle")?.click();
+    } else if (event.key === "t") {
+      document.getElementById("theme-toggle")?.click();
+    }
+  });
 }
 
 function initJumpForm(jumpData) {
@@ -780,6 +888,8 @@ function init() {
   initOneShotLayerReveal();
   initHashTracking();
   initCopyButtons();
+  initReadingProgress();
+  initKeyboardShortcuts();
   initJumpForm(jumpData);
   initSavedPlace(jumpData);
   if (storageBlocked) {

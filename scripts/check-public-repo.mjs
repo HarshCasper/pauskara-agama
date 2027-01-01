@@ -10,6 +10,7 @@ import {
   resolveReleaseTarget
 } from "./lib/release-policy.mjs";
 import { validateChapter, validateChapterFileSet, validateChapterMap } from "./lib/validator.mjs";
+import { validateGlossaryPayload } from "./lib/glossary-loader.mjs";
 
 const STRAY_SITE_DIR_IGNORE = new Set([
   "_site",
@@ -128,6 +129,16 @@ export function auditPublicRepositoryPayload({
         `${fileLabel}: human-reviewed chapter in public chapters directory must have review.state="approved" and rightsCleared=true.`
       );
     }
+  }
+
+  // Audit public glossary payload if present
+  const publicGlossaryPath = path.join(repoRoot, "content/glossary.json");
+  if (existsSync(publicGlossaryPath)) {
+    const gCheck = validateGlossaryPayload(JSON.parse(readFileSync(publicGlossaryPath, "utf8")), {
+      fileLabel: "content/glossary.json",
+      enforceReleaseSafety: true
+    });
+    errors.push(...gCheck.errors);
   }
 
   // Flag stray unignored _site-* build directories at repository root before staging

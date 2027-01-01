@@ -20,6 +20,16 @@
         {{ site.ui.nav.search }}
       </a>
 
+      {% if site.glossary and site.glossary.available %}
+      <a
+        href="/glossary/"
+        class="nav-link{% if activePage == 'glossary' %} is-current{% endif %}"
+        {% if activePage == 'glossary' %}aria-current="page"{% endif %}
+      >
+        {{ site.ui.nav.glossary }}
+      </a>
+      {% endif %}
+
       {% if headerMode == "reader" and showDisplayControl %}
       <button
         type="button"
@@ -59,5 +69,11 @@
 
   {% if headerMode == "reader" and showDisplayControl %}
     {% include "partials/controls.njk" %}
+  {% endif %}
+
+  {% if headerMode == "reader" and chapter %}
+  <div class="reading-progress" aria-hidden="true">
+    <div class="reading-progress-bar" id="reading-progress-bar"></div>
+  </div>
   {% endif %}
 </header>

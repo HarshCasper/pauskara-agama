@@ -18,15 +18,27 @@
         <span>{{ item.displayNumber }}</span>
       </a>
 
-      <button
-        type="button"
-        class="copy-link-btn js-only"
-        data-copy-anchor="{{ item.anchor }}"
-        data-verse-id="{{ item.verseId }}"
-        aria-label="Copy link to {{ item.spokenLabel | lower }}"
-      >
-        {{ site.ui.reader.copyLink }}
-      </button>
+      <div class="verse-actions">
+        <button
+          type="button"
+          class="copy-citation-btn js-only"
+          data-copy-citation="{{ item.anchor }}"
+          data-verse-id="{{ item.verseId }}"
+          data-source-label="{{ item.sourceCombinedLabel }}"
+          aria-label="Copy citation for {{ item.spokenLabel | lower }}"
+        >
+          {{ site.ui.reader.copyCitation }}
+        </button>
+        <button
+          type="button"
+          class="copy-link-btn js-only"
+          data-copy-anchor="{{ item.anchor }}"
+          data-verse-id="{{ item.verseId }}"
+          aria-label="Copy link to {{ item.spokenLabel | lower }}"
+        >
+          {{ site.ui.reader.copyLink }}
+        </button>
+      </div>
     </div>
 
     {% if item.longPassageJump %}

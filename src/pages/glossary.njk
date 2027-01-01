@@ -1,0 +1,117 @@
+---
+layout: layouts/base.njk
+permalink: /glossary/index.html
+headerMode: reader
+activePage: glossary
+loadGlossaryScript: true
+---
+<section class="glossary-page">
+  <h1 class="page-heading">{{ site.glossary.title or site.ui.nav.glossary }}</h1>
+
+  {% if site.glossary.available and (site.glossary.disclaimerEn or site.glossary.disclaimerHi) %}
+  <aside class="ai-working-notice" aria-label="Glossary editorial notice">
+    {% if site.glossary.disclaimerEn %}
+    <p class="ai-working-notice-en">{{ site.glossary.disclaimerEn }}</p>
+    {% endif %}
+    {% if site.glossary.disclaimerHi %}
+    <p class="ai-working-notice-hi" lang="hi">{{ site.glossary.disclaimerHi }}</p>
+    {% endif %}
+  </aside>
+  {% endif %}
+
+  {% if site.glossary.available %}
+  <div class="glossary-controls js-only">
+    <form id="glossary-filter-form" class="search-form" role="search" novalidate>
+      <label for="glossary-input" class="visually-hidden">Filter glossary terms</label>
+      <div class="search-field-row">
+        <div class="search-input-wrap">
+          <input
+            id="glossary-input"
+            name="q"
+            type="search"
+            class="search-input"
+            autocomplete="off"
+            placeholder="Filter by Sanskrit, IAST, English, or Hindi (e.g. pramana, प्रमाण, maya)"
+          />
+          <button
+            type="button"
+            id="glossary-clear"
+            class="search-clear-btn"
+            aria-label="Clear glossary filter"
+            hidden
+          >
+            <span aria-hidden="true">×</span>
+          </button>
+        </div>
+      </div>
+    </form>
+
+    {% if site.glossary.chaptersRepresented.length > 1 %}
+    <div class="filter-chip-row" role="group" aria-label="Filter glossary by chapter">
+      <button type="button" class="filter-chip is-active" data-glossary-chapter="all" aria-pressed="true">
+        All chapters
+      </button>
+      {% for chNum in site.glossary.chaptersRepresented %}
+      <button type="button" class="filter-chip" data-glossary-chapter="{{ chNum }}" aria-pressed="false">
+        Ch {{ chNum }}
+      </button>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <p id="glossary-status" class="search-status" role="status" aria-live="polite" aria-atomic="true">
+      Showing {{ site.glossary.entries.length }} terms
+    </p>
+  </div>
+
+  <dl id="glossary-list" class="glossary-list">
+    {% for entry in site.glossary.entries %}
+    <div
+      class="glossary-entry"
+      id="term-{{ entry.id }}"
+      data-term-id="{{ entry.id }}"
+      data-chapters="{{ entry.chapters | join(',') }}"
+      data-search-sa="{{ entry.sa }}"
+      data-search-latin="{{ entry.iast }} {{ entry.en }} {{ entry.note }} {{ entry.distinctions | join(' ') }}"
+      data-search-hi="{{ entry.hi }}"
+    >
+      <dt class="glossary-term-head">
+        <span class="glossary-sa" lang="sa-Deva">{{ entry.sa }}</span>
+        {% if entry.iast %}
+        <span class="glossary-iast" lang="sa-Latn">{{ entry.iast }}</span>
+        {% endif %}
+      </dt>
+      <dd class="glossary-term-body">
+        <p class="glossary-meaning-en"><strong>English:</strong> {{ entry.en }}</p>
+        {% if entry.hi %}
+        <p class="glossary-meaning-hi" lang="hi"><strong>हिन्दी:</strong> {{ entry.hi }}</p>
+        {% endif %}
+        {% if entry.note %}
+        <p class="glossary-note">{{ entry.note }}</p>
+        {% endif %}
+        {% if entry.distinctions.length > 0 %}
+        <ul class="glossary-distinctions">
+          {% for dist in entry.distinctions %}
+          <li>{{ dist }}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+        {% if entry.references.length > 0 %}
+        <div class="glossary-refs" aria-label="Representative verse references">
+          <span class="glossary-refs-label">Verses:</span>
+          {% for ref in entry.references %}
+          <a href="{{ ref.url }}" class="glossary-ref-link">{{ ref.lineId }}</a>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </dd>
+    </div>
+    {% endfor %}
+  </dl>
+  {% else %}
+  <div class="search-error-box">
+    <p>No glossary entries are published in this build yet.</p>
+    <p><a href="/">← {{ site.ui.nav.browseAllChapters }}</a></p>
+  </div>
+  {% endif %}
+</section>

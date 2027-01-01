@@ -15,6 +15,7 @@ import {
 } from "./release-policy.mjs";
 import { validateChapter, validateChapterFileSet, validateChapterMap } from "./validator.mjs";
 import { buildChapterStream } from "./render-stream.mjs";
+import { loadGlossaryForMode } from "./glossary-loader.mjs";
 import { resolveSiteConfig } from "./site-config.mjs";
 import { buildLineAnchor } from "./reserved-ids.mjs";
 
@@ -627,6 +628,10 @@ export function loadSiteData({ repoRoot, env = process.env } = {}) {
     )
   };
 
+  const glossary = loadGlossaryForMode(repoRoot, mode, env, readableChapters);
+  const totalVerseCount = readableChapters.reduce((sum, ch) => sum + ch.verseCount, 0);
+  const totalLineCount = readableChapters.reduce((sum, ch) => sum + ch.lineJumpItems.length, 0);
+
   return {
     mode,
     releaseTarget,
@@ -649,6 +654,9 @@ export function loadSiteData({ repoRoot, env = process.env } = {}) {
     terms,
     ui,
     corrections,
+    glossary,
+    totalVerseCount,
+    totalLineCount,
     allChapters,
     readableChapters,
     chapterJumpIndex,
