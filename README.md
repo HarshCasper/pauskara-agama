@@ -28,7 +28,7 @@ This reader separates software from textual rights and enforces cryptographic in
 - **Human-reviewed release (default)**: Production builds (`npm run build`) default strictly to human-reviewed, rights-cleared chapters (`editionTier: "human-reviewed"`, `review.state: "approved"`). If no eligible chapter exists in `content/chapters/`, release builds abort safely and never fall back to drafts, fixtures, or prior outputs.
 - **Optional AI-assisted working edition (`editionTier: "ai-working"`)**: Supported only through an explicit opt-in (`ALLOW_AI_WORKING_EDITION=1` locally, or the default-off `allow_ai_working_edition` boolean in the manual release workflow). Opt-in never grants rights clearance. Eligible chapters require documented source and provider clearances, explicit `humanVerified: false`, named owner authorization (`YYYY-MM-DD`), an opaque private-archive reference, matching cryptographic hashes, destination-scope enforcement (`website-and-public-repo` for GitHub Pages), and prominent English and Hindi disclosures across the home page, chapter pages, direct verse visits, About, Sources, search results, print views, and structured metadata.
 
-See [Editorial rules](docs/editorial-rules.md), [Content format guide](docs/content-format.md), and [Review checklist](docs/review-checklist.md) for the complete technical specification.
+See [Reader and editorial workflows](docs/reader-and-editorial-workflow.md), [Editorial rules](docs/editorial-rules.md), [Content format guide](docs/content-format.md), and [Review checklist](docs/review-checklist.md) for the complete technical specification.
 
 ## Requirements
 
