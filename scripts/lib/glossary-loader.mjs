@@ -326,9 +326,6 @@ export function loadGlossaryForMode(repoRoot, mode, env, readableChapters) {
     }
   } else if (mode === "release") {
     const inGitHubActions = String(env.GITHUB_ACTIONS ?? "").trim().toLowerCase() === "true";
-    if (inGitHubActions && env.ALLOW_TEST_FIXTURES === "1") {
-      throw new Error("ALLOW_TEST_FIXTURES=1 is forbidden during GitHub Actions release builds.");
-    }
     target = resolveReleaseTarget(env);
     allowAiWorking = env.ALLOW_AI_WORKING_EDITION === "1";
     allowTestFixtures = !inGitHubActions && env.ALLOW_TEST_FIXTURES === "1";
@@ -336,6 +333,9 @@ export function loadGlossaryForMode(repoRoot, mode, env, readableChapters) {
       ? path.resolve(repoRoot, env.RELEASE_GLOSSARY_PATH)
       : path.join(repoRoot, "content", "glossary.json");
     if (existsSync(candidate)) {
+      if (inGitHubActions && env.ALLOW_TEST_FIXTURES === "1") {
+        throw new Error("ALLOW_TEST_FIXTURES=1 is forbidden for glossary release builds during GitHub Actions.");
+      }
       glossaryPath = candidate;
       enforceReleaseSafety = true;
     } else if (env.RELEASE_GLOSSARY_PATH) {

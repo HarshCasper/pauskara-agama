@@ -352,11 +352,22 @@ test("glossary loader isolates preview, editorial, and release modes and enforce
         loadGlossaryForMode(
           repoRoot,
           "release",
-          { GITHUB_ACTIONS: "true", ALLOW_TEST_FIXTURES: "1" },
+          {
+            GITHUB_ACTIONS: "true",
+            ALLOW_TEST_FIXTURES: "1",
+            RELEASE_GLOSSARY_PATH: draftGlossary
+          },
           readableOnly9
         ),
       /ALLOW_TEST_FIXTURES/
     );
+    const noGlossaryInActions = loadGlossaryForMode(
+      repoRoot,
+      "release",
+      { GITHUB_ACTIONS: "true", ALLOW_TEST_FIXTURES: "1" },
+      readableOnly9
+    );
+    assert.equal(noGlossaryInActions.available, false);
 
     // Pre-push payload audit rejects unsafe, draft, and website-only glossaries for github-pages
     const fakeRoot = path.join(tmpDir, "fake-repo");
@@ -388,9 +399,21 @@ test("glossary loader isolates preview, editorial, and release modes and enforce
     const localScopeAudit = auditPublicRepositoryPayload({
       repoRoot: fakeRoot,
       glossaryPath: websiteOnlyPath,
-      targetOverride: "website-only"
+      targetOverride: "website-only",
+      env: { ...process.env, GITHUB_ACTIONS: "" }
     });
     assert.equal(localScopeAudit.ok, true);
+
+    assert.throws(
+      () =>
+        auditPublicRepositoryPayload({
+          repoRoot: fakeRoot,
+          glossaryPath: websiteOnlyPath,
+          targetOverride: "website-only",
+          env: { ...process.env, GITHUB_ACTIONS: "true" }
+        }),
+      /GitHub Actions releases require RELEASE_TARGET="github-pages"/
+    );
   } finally {
     rmSync(tmpDir, { recursive: true, force: true });
   }
